@@ -1,0 +1,2790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>SuuqLand — Somaliland Multi-Vendor Online Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857', 800: '#065f46', 900: '#064e3b' },
+            accent: { 50: '#fff7ed', 100: '#ffedd5', 500: '#f97316', 600: '#ea580c', 700: '#c2410c' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      max-width: 100vw;
+      overflow-x: hidden;
+      overscroll-behavior-x: none;
+      touch-action: pan-y;
+      -webkit-tap-highlight-color: transparent;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    @media (max-width: 767px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade { animation: fadeIn 0.2s ease-out; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col w-full overflow-x-hidden pb-16 md:pb-0">
+
+  <!-- TOP UTILITY BAR -->
+  <div class="bg-slate-900 text-slate-200 text-[11px] sm:text-xs w-full overflow-hidden">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 sm:py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center gap-1 font-medium text-emerald-400 truncate">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0"></i>
+          <span class="truncate" data-i18n="top_verified">Verified Somaliland Retailers</span>
+        </span>
+        <span class="hidden lg:inline text-slate-500">|</span>
+        <span class="hidden lg:inline text-slate-300 truncate" data-i18n="top_cities">Delivering to Hargeisa, Borama, Berbera, Burao &amp; more</span>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <span class="hidden sm:inline px-2 py-0.5 rounded bg-slate-800 text-slate-200 font-semibold">USD ($)</span>
+        <div class="inline-flex rounded-md overflow-hidden border border-slate-700 shrink-0">
+          <button id="lang-en-btn" onclick="setLanguage('en')" class="px-2 py-0.5 font-semibold transition">EN</button>
+          <button id="lang-so-btn" onclick="setLanguage('so')" class="px-2 py-0.5 font-semibold transition">SO</button>
+        </div>
+        <button onclick="openAuthModal()" id="top-auth-btn" class="text-amber-300 hover:text-amber-200 font-medium underline underline-offset-2 truncate max-w-[140px] sm:max-w-none"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN HEADER (Responsive: 2-row app bar on Phone, 1-row bar on Laptop/Desktop) -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm w-full">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5 md:gap-5">
+      <!-- Logo -->
+      <button onclick="navigate('home')" class="flex items-center gap-2 shrink-0 group text-left order-1">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-brand-700 to-brand-900 flex items-center justify-center text-white font-extrabold text-base sm:text-lg shadow-sm group-hover:scale-105 transition">
+          S
+        </div>
+        <div class="leading-tight">
+          <div class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900">Suuq<span class="text-accent-600">Land</span></div>
+          <div class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-brand-700" data-i18n="tagline">Somaliland Market</div>
+        </div>
+      </button>
+
+      <!-- Header Actions (Row 1 right on mobile, Row 1 right on laptop) -->
+      <div class="flex items-center gap-1 sm:gap-2.5 shrink-0 order-2 md:order-3">
+        <button onclick="openCompareModal()" class="relative p-2 rounded-xl hover:bg-slate-100 text-slate-700 transition" title="Compare Products">
+          <i data-lucide="scale" class="w-5 h-5"></i>
+          <span id="compare-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-700 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button onclick="openWishlistShortcut()" class="relative p-2 rounded-xl hover:bg-slate-100 text-slate-700 transition" title="Wishlist">
+          <i data-lucide="heart" class="w-5 h-5"></i>
+          <span id="wishlist-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button onclick="toggleCartDrawer(true)" class="relative p-2 rounded-xl hover:bg-slate-100 text-slate-700 transition" title="Shopping Cart">
+          <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+          <span id="cart-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-accent-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button onclick="openRoleDashboardOrAuth()" id="header-user-btn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition">
+          <i data-lucide="user-circle" class="w-4 h-4 text-brand-700 shrink-0"></i>
+          <span id="header-user-label" class="hidden sm:inline">Sign In</span>
+        </button>
+      </div>
+
+      <!-- Search Bar with Autocomplete (Full-width Row 2 on mobile, centered on laptop) -->
+      <div class="w-full md:flex-1 relative md:max-w-2xl order-3 md:order-2 min-w-0">
+        <form onsubmit="handleSearchSubmit(event)" class="flex items-center relative w-full">
+          <input id="global-search" type="text" autocomplete="off" oninput="handleSearchInput(this.value)" onfocus="handleSearchInput(this.value)"
+            class="w-full pl-4 pr-11 py-2 sm:py-2.5 text-sm bg-slate-100 border border-slate-200 rounded-full focus:outline-none focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-100 transition"
+            placeholder="Search cement, steel rebar, dirac, macawiis, sellers..." />
+          <button type="submit" class="absolute right-1.5 bg-accent-600 hover:bg-accent-700 text-white p-1.5 sm:p-2 rounded-full transition" aria-label="Search">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </button>
+        </form>
+        <div id="search-suggestions" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden z-50"></div>
+      </div>
+    </div>
+
+    <!-- CATEGORY NAV STRIP -->
+    <div class="border-t border-slate-100 bg-white">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar text-xs sm:text-sm font-medium">
+        <button onclick="navigate('home')" data-nav="home" class="nav-pill px-3 py-1.5 rounded-full whitespace-nowrap transition hover:bg-slate-100" data-i18n="nav_home">Home</button>
+        <button onclick="browseCategory('all')" data-nav="catalog" class="nav-pill px-3 py-1.5 rounded-full whitespace-nowrap transition hover:bg-slate-100" data-i18n="nav_all">All Products</button>
+        <button onclick="browseCategory('construction')" data-nav="construction" class="nav-pill px-3 py-1.5 rounded-full whitespace-nowrap transition hover:bg-slate-100 inline-flex items-center gap-1.5">
+          <i data-lucide="hard-hat" class="w-3.5 h-3.5 text-accent-600"></i>
+          <span data-i18n="cat_construction">Construction Materials</span>
+        </button>
+        <button onclick="browseCategory('fashion')" data-nav="fashion" class="nav-pill px-3 py-1.5 rounded-full whitespace-nowrap transition hover:bg-slate-100 inline-flex items-center gap-1.5">
+          <i data-lucide="shirt" class="w-3.5 h-3.5 text-brand-700"></i>
+          <span data-i18n="cat_fashion">Clothing &amp; Fashion</span>
+        </button>
+        <button onclick="browseDeals()" class="nav-pill px-3 py-1.5 rounded-full whitespace-nowrap transition text-accent-700 bg-accent-50 hover:bg-accent-100 font-semibold" data-i18n="nav_deals">Special Offers</button>
+        <div class="ml-auto flex items-center gap-2 shrink-0" id="role-quick-links"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 overflow-x-hidden min-w-0"></main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-300 mt-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
+      <div>
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-8 h-8 rounded-lg bg-brand-700 text-white font-extrabold flex items-center justify-center">S</div>
+          <span class="font-extrabold text-white text-lg">Suuq<span class="text-accent-500">Land</span></span>
+        </div>
+        <p class="text-slate-400 text-xs leading-relaxed" data-i18n="footer_about">
+          Somaliland's trusted multi-vendor online marketplace connecting verified local wholesalers and retailers with buyers across Hargeisa, Borama, Berbera, Burao, and beyond.
+        </p>
+      </div>
+      <div>
+        <h4 class="font-semibold text-white mb-3" data-i18n="footer_categories">Categories</h4>
+        <ul class="space-y-2 text-xs">
+          <li><button onclick="browseCategory('construction')" class="hover:text-white" data-i18n="cat_construction">Construction Materials</button></li>
+          <li><button onclick="browseCategory('fashion')" class="hover:text-white" data-i18n="cat_fashion">Clothing &amp; Fashion</button></li>
+          <li><button onclick="browseDeals()" class="hover:text-white" data-i18n="nav_deals">Special Offers</button></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-semibold text-white mb-3" data-i18n="footer_payments">Local Payments &amp; Trust</h4>
+        <div class="flex flex-wrap gap-1.5 mb-3">
+          <span class="px-2 py-1 rounded bg-slate-800 text-emerald-400 text-xs font-bold">ZAAD</span>
+          <span class="px-2 py-1 rounded bg-slate-800 text-amber-400 text-xs font-bold">eDahab</span>
+          <span class="px-2 py-1 rounded bg-slate-800 text-sky-400 text-xs font-bold">WAAFI</span>
+        </div>
+        <p class="text-xs text-slate-400" data-i18n="footer_pay_note">Server-side verified mobile money architecture with MVP manual reference verification.</p>
+      </div>
+      <div>
+        <h4 class="font-semibold text-white mb-3" data-i18n="footer_contact">Somaliland Hubs &amp; Support</h4>
+        <p class="text-xs text-slate-400">Hargeisa HQ • Borama • Berbera Port • Burao</p>
+        <p class="text-xs text-slate-400 mt-1">support@suuqland.so • +252 63 400 0190</p>
+        <button onclick="openAuthModal('register-seller')" class="mt-3 px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-600 text-white text-xs font-semibold transition" data-i18n="become_seller">Become a Verified Seller</button>
+      </div>
+    </div>
+    <div class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+      © 2026 SuuqLand Somaliland Marketplace. All prices in USD.
+    </div>
+  </footer>
+
+  <!-- CART DRAWER -->
+  <div id="cart-drawer-backdrop" onclick="toggleCartDrawer(false)" class="hidden fixed inset-0 bg-slate-900/50 z-50"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+      <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+        <i data-lucide="shopping-cart" class="w-5 h-5 text-accent-600"></i>
+        <span data-i18n="shopping_cart">Shopping Cart</span>
+      </h3>
+      <button onclick="toggleCartDrawer(false)" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div id="cart-drawer-items" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+    <div id="cart-drawer-footer" class="p-4 border-t border-slate-200 bg-slate-50"></div>
+  </aside>
+
+  <!-- GENERIC MODAL CONTAINER -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-fade"></div>
+  </div>
+
+  <!-- MOBILE APP BOTTOM NAVIGATION BAR (Phone Only) -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(15,23,42,0.06)] safe-bottom">
+    <div class="grid grid-cols-5 h-14 text-[10px] font-semibold text-slate-600">
+      <button onclick="navigate('home')" data-mnav="home" class="mnav-btn flex flex-col items-center justify-center gap-0.5">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span>Home</span>
+      </button>
+      <button onclick="browseCategory('all')" data-mnav="catalog" class="mnav-btn flex flex-col items-center justify-center gap-0.5">
+        <i data-lucide="layout-grid" class="w-5 h-5"></i>
+        <span>Shop</span>
+      </button>
+      <button onclick="toggleCartDrawer(true)" class="relative flex flex-col items-center justify-center gap-0.5">
+        <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+        <span>Cart</span>
+        <span id="mobile-cart-badge" class="hidden absolute top-1.5 right-3 min-w-[16px] h-[16px] px-1 rounded-full bg-accent-600 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+      </button>
+      <button onclick="openRoleDashboardOrAuth()" data-mnav="dashboard" class="mnav-btn flex flex-col items-center justify-center gap-0.5">
+        <i data-lucide="package" class="w-5 h-5"></i>
+        <span>Hub</span>
+      </button>
+      <button onclick="openAuthModal()" class="flex flex-col items-center justify-center gap-0.5">
+        <i data-lucide="user-circle" class="w-5 h-5"></i>
+        <span>Account</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] space-y-2 max-w-sm"></div>
+
+<script>
+/* ============================================================================
+   1. I18N LOCALIZATION SYSTEM (ENGLISH & SOMALI)
+============================================================================ */
+const I18N = {
+  en: {
+    top_verified: "Verified Somaliland Retailers",
+    top_cities: "Delivering to Hargeisa, Borama, Berbera, Burao & more",
+    tagline: "Somaliland Market",
+    nav_home: "Home",
+    nav_all: "All Products",
+    cat_construction: "Construction Materials",
+    cat_fashion: "Clothing & Fashion",
+    nav_deals: "Special Offers",
+    search_placeholder: "Search cement, steel rebar, dirac, macawiis, sellers...",
+    sign_in: "Sign In",
+    sign_out: "Sign Out",
+    switch_account: "Switch / Demo Accounts",
+    hero_badge: "Multi-Vendor Marketplace for Somaliland",
+    hero_title: "Source Quality Construction & Fashion Directly from Verified Local Retailers",
+    hero_sub: "Compare retail and wholesale tiers in USD, pay via ZAAD, eDahab, or WAAFI, and track every order through 7 transparent delivery stages.",
+    hero_cta_shop: "Browse Marketplace",
+    hero_cta_sell: "Open a Seller Store",
+    featured_deals: "Special Offers & Discounts",
+    featured_products: "Featured Products",
+    trending_now: "Trending Across Somaliland",
+    new_arrivals: "New Arrivals",
+    featured_retailers: "Featured Verified Retailers",
+    view_all: "View All",
+    verified_seller: "Verified Seller",
+    pending_verification: "Pending Verification",
+    rejected: "Rejected",
+    add_to_cart: "Add to Cart",
+    buy_now: "Buy Now",
+    request_quote: "Request a Quote",
+    contact_seller: "Contact Seller",
+    shopping_cart: "Shopping Cart",
+    checkout: "Proceed to Checkout",
+    empty_cart: "Your shopping cart is empty.",
+    moq: "Min. Order",
+    in_stock: "In Stock",
+    out_of_stock: "Out of Stock",
+    wholesale_tiers: "Wholesale Price Tiers",
+    specifications: "Specifications",
+    customer_reviews: "Customer Reviews",
+    delivery_estimate: "Delivery Estimate",
+    footer_about: "Somaliland's trusted multi-vendor online marketplace connecting verified local wholesalers and retailers with buyers across Hargeisa, Borama, Berbera, Burao, and beyond.",
+    footer_categories: "Categories",
+    footer_payments: "Local Payments & Trust",
+    footer_pay_note: "Server-side verified mobile money architecture with MVP manual reference verification.",
+    footer_contact: "Somaliland Hubs & Support",
+    become_seller: "Become a Verified Seller",
+    customer_dash: "Customer Hub",
+    seller_dash: "Seller Studio",
+    admin_dash: "Admin Panel",
+    stage_order_placed: "Order Placed",
+    stage_payment_confirmed: "Payment Confirmed",
+    stage_seller_processing: "Seller Processing",
+    stage_ready_for_dispatch: "Ready for Dispatch",
+    stage_shipped: "Shipped",
+    stage_out_for_delivery: "Out for Delivery",
+    stage_delivered: "Delivered",
+    stage_cancelled: "Cancelled"
+  },
+  so: {
+    top_verified: "Ganacsato La Hubiyay oo Somaliland ah",
+    top_cities: "Gaadhsiin Hargeysa, Boorama, Berbera, Burco iyo magaalooyin kale",
+    tagline: "Suuqa Somaliland",
+    nav_home: "Bogga Hore",
+    nav_all: "Dhammaan Badeecadaha",
+    cat_construction: "Qalabka Dhismaha",
+    cat_fashion: "Dharka & Moodada",
+    nav_deals: "Qiimo Dhimis Gaar ah",
+    search_placeholder: "Raadi sibidh, birta dhismaha, dirac, macawiis, ganacsato...",
+    sign_in: "Gal Akoonka",
+    sign_out: "Ka Bax",
+    switch_account: "Beddel Akoonka / Tijaabo",
+    hero_badge: "Suuqa Ganacsiga Online ee Somaliland",
+    hero_title: "Ka Iibso Qalabka Dhismaha iyo Dharka Tayada Sare Ganacsatada La Hubiyay",
+    hero_sub: "Isbarbar dhig qiimaha tafaariiqda iyo jumlada (USD), ku bixi ZAAD, eDahab, ama WAAFI, oo la soco dalabkaaga 7 marxaladood.",
+    hero_cta_shop: "Daawo Badeecadaha",
+    hero_cta_sell: "Fur Dukaan Ganacsi",
+    featured_deals: "Qiimo Dhimis & Fursado Gaar ah",
+    featured_products: "Badeecadaha Xulka ah",
+    trending_now: "Kuwa Ugu Dalabka Badan",
+    new_arrivals: "Badeecado Cusub",
+    featured_retailers: "Ganacsatada La Hubiyay",
+    view_all: "Arag Dhammaan",
+    verified_seller: "Ganacsade La Hubiyay",
+    pending_verification: "Hubin Sugaya",
+    rejected: "La Diiday",
+    add_to_cart: "Ku Dar Gaadhiga",
+    buy_now: "Hadda Iibso",
+    request_quote: "Codso Qiimo Gaar ah",
+    contact_seller: "La Xidhiidh Iibiyaha",
+    shopping_cart: "Gaadhiga Iibsiga",
+    checkout: "U Gudub Bixinta",
+    empty_cart: "Gaadhigaaga iibsiga waxba kuma jiraan.",
+    moq: "Ugu Yaraan",
+    in_stock: "Diyaar ah",
+    out_of_stock: "Dhammaaday",
+    wholesale_tiers: "Qiimaha Jumlada",
+    specifications: "Faahfaahinta",
+    customer_reviews: "Qiimeynta Macaamiisha",
+    delivery_estimate: "Qiyaasta Gaadhsiinta",
+    footer_about: "Suuqa online-ka ah ee la aamini karo ee Somaliland oo isku xidha ganacsatada la hubiyay iyo macaamiisha Hargeysa, Boorama, Berbera, iyo Burco.",
+    footer_categories: "Qaybaha",
+    footer_payments: "Lacag Bixinta & Kalsoonida",
+    footer_pay_note: "Nidaam lacag bixin mobayl oo la hubiyo, oo leh xaqiijin gacanta ah marxaladda MVP.",
+    footer_contact: "Xarumaha Somaliland",
+    become_seller: "Noqo Ganacsade La Hubiyay",
+    customer_dash: "Akoonka Macmiilka",
+    seller_dash: "Xarunta Iibiyaha",
+    admin_dash: "Maamulka Guud",
+    stage_order_placed: "Dalabka La Sameeyay",
+    stage_payment_confirmed: "Lacagta La Xaqiijiyay",
+    stage_seller_processing: "Iibiyaha Diyaarinaya",
+    stage_ready_for_dispatch: "Diyaar U Ah Diris",
+    stage_shipped: "La Diray",
+    stage_out_for_delivery: "Waddada Gaadhsiinta",
+    stage_delivered: "La Gaadhsiiyay",
+    stage_cancelled: "La Joojiyay"
+  }
+};
+
+const SOMALILAND_CITIES = [
+  { name: "Hargeisa", districts: ["26 June", "Ibrahim Koodbuur", "Ga'an Libah", "Mohamoud Haybe", "Ahmed Dhagah"], fee: 4, eta: "Same day – 1 day" },
+  { name: "Borama", districts: ["Sheikh Ali Jawhar", "Sheikh Osman", "Sheikh Makahil", "Central Borama"], fee: 8, eta: "1 – 2 days" },
+  { name: "Berbera", districts: ["Barwaaqo", "Daaroole", "Port Area", "Moscob"], fee: 7, eta: "1 – 2 days" },
+  { name: "Burao", districts: ["October", "Hodan", "Qoyta", "Central Burao"], fee: 9, eta: "1 – 3 days" },
+  { name: "Gabiley", districts: ["Central Gabiley", "Arabsiyo", "Wajaale Road"], fee: 6, eta: "1 day" },
+  { name: "Erigavo", districts: ["Central Erigavo", "Sanaag East"], fee: 14, eta: "2 – 4 days" },
+  { name: "Las Anod", districts: ["Central Las Anod", "Sool Hub"], fee: 14, eta: "2 – 4 days" }
+];
+
+const LOGISTICS_STAGES = [
+  "order_placed",
+  "payment_confirmed",
+  "seller_processing",
+  "ready_for_dispatch",
+  "shipped",
+  "out_for_delivery",
+  "delivered"
+];
+
+const CARRIERS = [
+  "Hargeisa Express Cargo",
+  "Berbera Corridor Freight",
+  "Borama Fast Logistics",
+  "Burao Heavy Haulage",
+  "SuuqLand Local Couriers"
+];
+
+/* ============================================================================
+   2. SEED DATA (REALISTIC SOMALILAND MARKETPLACE)
+============================================================================ */
+const IMG = {
+  hero: "./public/images/hero.jpg",
+  cement: "./public/images/cement.jpg",
+  rebar: "./public/images/rebar.jpg",
+  tiles: "./public/images/tiles.jpg",
+  tools: "./public/images/tools.jpg",
+  dirac: "./public/images/dirac.jpg",
+  macawiis: "./public/images/macawiis.jpg",
+  sandals: "./public/images/sandals.jpg",
+  abaya: "./public/images/abaya.jpg"
+};
+
+function createSeedState() {
+  return {
+    lang: "en",
+    currentUserId: "u_cust_1",
+    users: [
+      { id: "u_cust_1", name: "Amina Farah", email: "amina@hargeisa.so", phone: "+252 63 412 8890", role: "customer", status: "active", city: "Hargeisa", district: "Ibrahim Koodbuur", address: "Jigjiga Yar, Street 14" },
+      { id: "u_sell_1", name: "Abdirahman Warsame", email: "sales@hargeisabuild.so", phone: "+252 63 441 2001", role: "seller", status: "active", sellerId: "s_1" },
+      { id: "u_sell_2", name: "Hodan Ismail", email: "hello@redseadirac.so", phone: "+252 63 488 7731", role: "seller", status: "active", sellerId: "s_2" },
+      { id: "u_sell_3", name: "Mustafe Duale", email: "orders@berberaceramics.so", phone: "+252 63 455 9012", role: "seller", status: "active", sellerId: "s_3" },
+      { id: "u_sell_4", name: "Faisal Jama", email: "info@buraomenswear.so", phone: "+252 63 477 3310", role: "seller", status: "active", sellerId: "s_4" },
+      { id: "u_sell_pending", name: "Sahra Nour", email: "sahra@boramastyle.so", phone: "+252 63 491 1102", role: "seller", status: "active", sellerId: "s_5" },
+      { id: "u_admin_1", name: "Yusuf Hassan (Admin)", email: "admin@suuqland.so", phone: "+252 63 400 0190", role: "admin", status: "active" }
+    ],
+    sellers: [
+      {
+        id: "s_1", userId: "u_sell_1", businessName: "Hargeisa Build & Steel Co.", owner: "Abdirahman Warsame",
+        phone: "+252 63 441 2001", city: "Hargeisa", district: "26 June",
+        description: "Direct importer and wholesale distributor of Portland cement, structural rebar, and heavy construction supplies across Somaliland.",
+        verificationStatus: "verified", subscriptionPlan: "Pro", featured: true, rating: 4.9, reviewCount: 142,
+        docs: [{ name: "SL_Ministry_Commerce_License_2026.pdf", type: "Business Registration" }, { name: "Owner_National_ID.pdf", type: "Identity Document" }]
+      },
+      {
+        id: "s_2", userId: "u_sell_2", businessName: "Red Sea Silk & Dirac House", owner: "Hodan Ismail",
+        phone: "+252 63 488 7731", city: "Hargeisa", district: "Ibrahim Koodbuur",
+        description: "Contemporary Somali Dirac, tailored modest linen abayas, and bridal textiles crafted for modern wardrobes.",
+        verificationStatus: "verified", subscriptionPlan: "Pro", featured: true, rating: 4.8, reviewCount: 98,
+        docs: [{ name: "Hargeisa_Chamber_Cert.pdf", type: "Business Registration" }]
+      },
+      {
+        id: "s_3", userId: "u_sell_3", businessName: "Berbera Ceramics & Hardware", owner: "Mustafe Duale",
+        phone: "+252 63 455 9012", city: "Berbera", district: "Port Area",
+        description: "Port-direct porcelain tiles, exterior weather-shield paints, and brushless contractor power tools.",
+        verificationStatus: "verified", subscriptionPlan: "Basic", featured: true, rating: 4.7, reviewCount: 74,
+        docs: [{ name: "Berbera_Import_Permit.pdf", type: "Import & Trade License" }]
+      },
+      {
+        id: "s_4", userId: "u_sell_4", businessName: "Burao Heritage Menswear", owner: "Faisal Jama",
+        phone: "+252 63 477 3310", city: "Burao", district: "Central Burao",
+        description: "Fine woven cotton macawiis, breathable linen shirts, and handcrafted full-grain leather sandals.",
+        verificationStatus: "verified", subscriptionPlan: "Basic", featured: true, rating: 4.8, reviewCount: 63,
+        docs: [{ name: "Togdheer_Trade_License.pdf", type: "Business Registration" }]
+      },
+      {
+        id: "s_5", userId: "u_sell_pending", businessName: "Borama Style & Textiles", owner: "Sahra Nour",
+        phone: "+252 63 491 1102", city: "Borama", district: "Central Borama",
+        description: "New boutique in Borama specializing in everyday modest fashion and seasonal textiles.",
+        verificationStatus: "pending", subscriptionPlan: "Basic", featured: false, rating: 0, reviewCount: 0,
+        docs: [{ name: "Awdal_Business_Reg_Application.pdf", type: "Business Registration" }, { name: "Representative_ID_Card.jpg", type: "Identity Document" }]
+      }
+    ],
+    products: [
+      {
+        id: "p_1", sellerId: "s_1", category: "construction", active: true, promoted: true, isNew: false,
+        titleEn: "Ordinary Portland Cement 42.5N (50kg Bag)", titleSo: "Sibidhka Portland 42.5N (Kiish 50kg)",
+        descEn: "High-strength 42.5N structural Portland cement engineered for foundations, columns, and commercial concrete work in Somaliland's climate. Palletized and moisture-wrapped.",
+        descSo: "Sibidh tayo sare leh oo 42.5N ah oo loogu talagalay aasaaska, tiirarka, iyo dhismayaasha waaweyn. Si nadiif ah u xidhan.",
+        price: 11.50, discountPct: 8, stock: 2400, moq: 10, city: "Hargeisa", rating: 4.9, sales: 1840,
+        image: IMG.cement, hasVideo: true,
+        variants: ["50kg Single Bag", "Pallet (40 Bags)", "Half-Truck (200 Bags)"],
+        tiers: [{ minQty: 10, price: 10.58 }, { minQty: 50, price: 9.95 }, { minQty: 200, price: 9.40 }],
+        specs: { "Grade": "CEM I 42.5N", "Bag Weight": "50 kg", "Origin": "Berbera Port Direct", "Storage": "Moisture-barrier kraft" }
+      },
+      {
+        id: "p_2", sellerId: "s_1", category: "construction", active: true, promoted: true, isNew: false,
+        titleEn: "High-Tensile Ribbed Steel Rebar (12m Lengths)", titleSo: "Birta Dhismaha ee Adag (Dhererka 12m)",
+        descEn: "BS4449 Grade B500B deformed steel reinforcement bars for structural beams, slabs, and multi-story projects. Supplied in strapped 1-ton bundles or per bar.",
+        descSo: "Bir dhismeed tayo caalami ah (B500B) oo ku habboon saqafka iyo dhismayaasha dabaqyada leh.",
+        price: 12.80, discountPct: 5, stock: 1500, moq: 20, city: "Hargeisa", rating: 4.8, sales: 1120,
+        image: IMG.rebar, hasVideo: true,
+        variants: ["10mm (12m Bar)", "12mm (12m Bar)", "16mm (12m Bar)"],
+        tiers: [{ minQty: 20, price: 12.16 }, { minQty: 100, price: 11.40 }, { minQty: 500, price: 10.75 }],
+        specs: { "Standard": "BS4449 B500B", "Length": "12 meters", "Surface": "Ribbed / Deformed", "Bundle Weight": "1,000 kg option" }
+      },
+      {
+        id: "p_3", sellerId: "s_3", category: "construction", active: true, promoted: false, isNew: true,
+        titleEn: "Calacatta Porcelain Floor Tiles 60x60cm (Box of 4)", titleSo: "Marmarka Dhulka Porcelain 60x60cm (Sanduuq 4 Xabbo)",
+        descEn: "Rectified marble-look glazed porcelain floor tiles with scratch-resistant finish. Covers 1.44 sqm per box. Ideal for villas, offices, and showrooms.",
+        descSo: "Marmar porcelain ah oo qurux badan oo u adkaysta xoqidda. Sanduuq kasta wuxuu daboolaa 1.44 mitir oo laba jibbaaran.",
+        price: 22.00, discountPct: 12, stock: 620, moq: 5, city: "Berbera", rating: 4.7, sales: 540,
+        image: IMG.tiles, hasVideo: false,
+        variants: ["Glossy White Veined", "Matte Warm Travertine", "Polished Grey"],
+        tiers: [{ minQty: 5, price: 19.36 }, { minQty: 30, price: 17.80 }, { minQty: 100, price: 16.50 }],
+        specs: { "Dimensions": "60 x 60 cm", "Coverage / Box": "1.44 m² (4 tiles)", "Thickness": "9.5 mm", "Water Absorption": "< 0.5%" }
+      },
+      {
+        id: "p_4", sellerId: "s_3", category: "construction", active: true, promoted: false, isNew: true,
+        titleEn: "20V Brushless Hammer Drill + 20L Exterior Weather Paint Kit", titleSo: "Mashiinka Daloolinta 20V + Rinjiga Dibadda 20L",
+        descEn: "Contractor bundle combining a dual-battery 20V brushless cordless hammer drill with high-coverage UV-resistant exterior matte acrylic paint.",
+        descSo: "Xidhmada dhismaha ee mashiinka daloolinta (20V) iyo rinji cad oo qorraxda u adkaysta.",
+        price: 118.00, discountPct: 15, stock: 95, moq: 1, city: "Berbera", rating: 4.8, sales: 215,
+        image: IMG.tools, hasVideo: true,
+        variants: ["Drill + 1x 20L White Paint", "Drill Only (2 Batteries)", "3x 20L Paint Pack"],
+        tiers: [{ minQty: 1, price: 100.30 }, { minQty: 5, price: 94.00 }, { minQty: 15, price: 88.50 }],
+        specs: { "Drill Voltage": "20V Brushless Li-Ion", "Torque": "65 Nm", "Paint Volume": "20 Liters UV-Shield", "Warranty": "12-Month Local Support" }
+      },
+      {
+        id: "p_5", sellerId: "s_2", category: "fashion", active: true, promoted: true, isNew: true,
+        titleEn: "Emerald Gold-Trimmed Silk Chiffon Dirac Set", titleSo: "Dirac Xariir Cagaar ah oo Dahabi Ku Sharraxan",
+        descEn: "Flowing premium silk-chiffon Dirac with intricate gold geometric border embroidery, complete with matching garaysar shawl and soft underskirt.",
+        descSo: "Dirac xariir tayo sare leh oo midab cagaar madow ah lehna xardho dahabi ah, wuxuu la socdaa garaysar iyo gorgorad.",
+        price: 68.00, discountPct: 10, stock: 84, moq: 1, city: "Hargeisa", rating: 4.9, sales: 430,
+        image: IMG.dirac, hasVideo: true,
+        variants: ["Emerald & Gold (Free Size)", "Royal Navy & Gold", "Burgundy & Gold"],
+        tiers: [{ minQty: 1, price: 61.20 }, { minQty: 5, price: 54.00 }, { minQty: 20, price: 48.00 }],
+        specs: { "Fabric": "100% Silk Chiffon Blend", "Includes": "Dirac + Shawl + Underskirt", "Care": "Gentle Hand Wash", "Tailoring": "Hargeisa Atelier" }
+      },
+      {
+        id: "p_6", sellerId: "s_4", category: "fashion", active: true, promoted: true, isNew: false,
+        titleEn: "Tailored White Linen Shirt & Heritage Woven Macawiis Set", titleSo: "Shaadh Linen Cad & Macawiis Suuf Tayaysan",
+        descEn: "Breathable pure-linen men's collared shirt paired with a tightly woven, colorfast cotton plaid macawiis. Built for warm coastal and highland weather.",
+        descSo: "Shaadh linen cad oo qabow iyo macawiis suuf adag oo aan midabku ka bixin.",
+        price: 38.00, discountPct: 10, stock: 210, moq: 1, city: "Burao", rating: 4.8, sales: 690,
+        image: IMG.macawiis, hasVideo: false,
+        variants: ["Size M + Classic Plaid", "Size L + Classic Plaid", "Size XL + Indigo Plaid"],
+        tiers: [{ minQty: 1, price: 34.20 }, { minQty: 10, price: 29.50 }, { minQty: 30, price: 26.00 }],
+        specs: { "Shirt Material": "100% Breathable Linen", "Macawiis": "Combed Cotton 220gsm", "Fit": "Modern Relaxed", "Origin": "Burao Heritage" }
+      },
+      {
+        id: "p_7", sellerId: "s_4", category: "fashion", active: true, promoted: false, isNew: false,
+        titleEn: "Handcrafted Full-Grain Leather Men's Sandals", titleSo: "Kabo Harag Dabiici ah oo Gacanta Lagu Sameeyay",
+        descEn: "Durable cognac tan full-grain leather sandals with cushioned footbed and solid brass buckle straps. Hand-stitched for daily comfort.",
+        descSo: "Kabo harag adag oo raaxo leh lehna suun bir naxaas ah, loogu talagalay isticmaalka maalinlaha ah.",
+        price: 42.00, discountPct: 14, stock: 130, moq: 1, city: "Burao", rating: 4.8, sales: 380,
+        image: IMG.sandals, hasVideo: false,
+        variants: ["EU 41 — Cognac Tan", "EU 42 — Cognac Tan", "EU 43 — Cognac Tan", "EU 44 — Dark Brown"],
+        tiers: [{ minQty: 1, price: 36.12 }, { minQty: 6, price: 31.00 }, { minQty: 20, price: 27.50 }],
+        specs: { "Upper": "Full-Grain Cowhide Leather", "Sole": "Non-Slip Rubber Tread", "Hardware": "Brushed Brass Buckle", "Sizes": "EU 40 – 45" }
+      },
+      {
+        id: "p_8", sellerId: "s_2", category: "fashion", active: true, promoted: false, isNew: true,
+        titleEn: "Warm Sand Tailored Linen Abaya & Chiffon Shawl", titleSo: "Cabaayad Linen Midab Ciid ah iyo Shaal",
+        descEn: "Minimalist breathable linen abaya with concealed front snaps, deep side pockets, and a color-matched soft chiffon hijab.",
+        descSo: "Cabaayad linen ah oo fudud lehna jeebab dhinaca ah iyo shaal u dhigma.",
+        price: 52.00, discountPct: 8, stock: 115, moq: 1, city: "Hargeisa", rating: 4.9, sales: 310,
+        image: IMG.abaya, hasVideo: true,
+        variants: ["Length 54 — Sand Beige", "Length 56 — Sand Beige", "Length 58 — Charcoal"],
+        tiers: [{ minQty: 1, price: 47.84 }, { minQty: 5, price: 42.00 }, { minQty: 15, price: 38.00 }],
+        specs: { "Material": "Washed Linen-Viscose", "Includes": "Abaya + Matching Chiffon Shawl", "Pockets": "2 Deep Side Pockets", "Care": "Machine Wash Cold" }
+      }
+    ],
+    cart: [
+      { productId: "p_5", variant: "Emerald & Gold (Free Size)", qty: 1 }
+    ],
+    wishlist: ["p_1", "p_8"],
+    compareIds: ["p_1", "p_2"],
+    orders: [
+      {
+        id: "ORD-SL-2026-1042",
+        customerId: "u_cust_1",
+        sellerId: "s_1",
+        createdAt: "2026-12-12 09:30",
+        stage: "shipped",
+        isDelayed: false,
+        items: [{ productId: "p_1", title: "Ordinary Portland Cement 42.5N (50kg Bag)", variant: "50kg Single Bag", qty: 20, unitPrice: 10.58 }],
+        subtotal: 211.60,
+        deliveryFee: 8.00,
+        commissionPct: 5,
+        commissionUsd: 10.58,
+        total: 219.60,
+        shipping: { city: "Borama", district: "Central Borama", address: "Amoud Road, Plot 18", phone: "+252 63 412 8890" },
+        payment: { provider: "ZAAD", mode: "Manual Reference Verified", reference: "ZAAD-88492014", payerPhone: "+252 63 412 8890", status: "confirmed" },
+        logistics: { carrier: "Borama Fast Logistics", trackingRef: "BFL-2026-9914", eta: "Dec 16, 2026" },
+        timeline: [
+          { stage: "order_placed", at: "Dec 12, 09:30", note: "Order submitted with ZAAD reference ZAAD-88492014." },
+          { stage: "payment_confirmed", at: "Dec 12, 10:05", note: "Payment reference verified by SuuqLand Finance Admin." },
+          { stage: "seller_processing", at: "Dec 12, 11:20", note: "Hargeisa Build & Steel Co. accepted order and loaded pallet." },
+          { stage: "ready_for_dispatch", at: "Dec 13, 08:00", note: "Assigned to Borama Fast Logistics." },
+          { stage: "shipped", at: "Dec 13, 14:15", note: "Dispatched from Hargeisa Depot toward Borama (Ref: BFL-2026-9914)." }
+        ]
+      },
+      {
+        id: "ORD-SL-2026-1048",
+        customerId: "u_cust_1",
+        sellerId: "s_2",
+        createdAt: "2026-12-15 16:40",
+        stage: "order_placed",
+        isDelayed: false,
+        items: [{ productId: "p_8", title: "Warm Sand Tailored Linen Abaya & Chiffon Shawl", variant: "Length 56 — Sand Beige", qty: 1, unitPrice: 47.84 }],
+        subtotal: 47.84,
+        deliveryFee: 4.00,
+        commissionPct: 7,
+        commissionUsd: 3.35,
+        total: 51.84,
+        shipping: { city: "Hargeisa", district: "Ibrahim Koodbuur", address: "Jigjiga Yar, Street 14", phone: "+252 63 412 8890" },
+        payment: { provider: "eDahab", mode: "MVP Manual Confirmation Pending", reference: "EDH-55201944", payerPhone: "+252 65 910 2231", status: "pending_verification" },
+        logistics: { carrier: "Pending Assignment", trackingRef: "—", eta: "Pending Payment Confirmation" },
+        timeline: [
+          { stage: "order_placed", at: "Dec 15, 16:40", note: "Order placed. Awaiting admin verification of eDahab reference EDH-55201944." }
+        ]
+      }
+    ],
+    reviews: [
+      { id: "r_1", productId: "p_1", author: "Mohamed Ali", city: "Hargeisa", rating: 5, date: "Dec 10, 2026", comment: "Fresh cement stock, zero hardened bags, and delivered right to our construction site in 26 June." },
+      { id: "r_2", productId: "p_5", author: "Fadumo Omer", city: "Borama", rating: 5, date: "Dec 08, 2026", comment: "The silk chiffon quality and gold trim look even better in person. Arrived in Borama in 24 hours." },
+      { id: "r_3", productId: "p_6", author: "Khadar Yusuf", city: "Berbera", rating: 5, date: "Dec 05, 2026", comment: "Very breathable linen shirt for Berbera heat and the macawiis cotton is top grade." }
+    ],
+    quotes: [
+      {
+        id: "QT-301", customerId: "u_cust_1", sellerId: "s_1", productId: "p_2",
+        qty: 250, targetPrice: 10.50, city: "Borama", notes: "Building a 2-story residential block in Borama. Need 12mm rebar delivered next week.",
+        status: "quoted", sellerQuotedPrice: 10.90, sellerReply: "We can supply 250 bars of 12mm B500B rebar at $10.90/bar including crane offload in Borama.", createdAt: "Dec 14, 2026"
+      }
+    ],
+    messages: [
+      { id: "m_1", fromUserId: "u_cust_1", toSellerId: "s_1", senderRole: "customer", senderName: "Amina Farah", productId: "p_1", text: "Salaam! Do you offer crane unloading for 50 bags of cement in Borama?", at: "Dec 14, 11:10" },
+      { id: "m_2", fromUserId: "u_cust_1", toSellerId: "s_1", senderRole: "seller", senderName: "Hargeisa Build & Steel Co.", productId: "p_1", text: "Wa alaykum salaam Amina! Yes, orders of 40+ bags include manual or flatbed offloading across Borama and Hargeisa.", at: "Dec 14, 11:25" }
+    ],
+    disputes: [],
+    platformConfig: {
+      commissionConstruction: 5,
+      commissionFashion: 7,
+      plans: [
+        { name: "Basic", monthlyUsd: 0, promotedSlots: 0, commissionDiscount: 0 },
+        { name: "Pro", monthlyUsd: 29, promotedSlots: 3, commissionDiscount: 1 },
+        { name: "Enterprise", monthlyUsd: 79, promotedSlots: 10, commissionDiscount: 2 }
+      ]
+    }
+  };
+}
+
+/* ============================================================================
+   3. STATE & PERSISTENCE (SANDBOX-SAFE LOCALSTORAGE)
+============================================================================ */
+const STORAGE_KEY = "suuqland_marketplace_state_v1";
+let state = loadState();
+
+// Ephemeral UI navigation state
+let ui = {
+  view: "home", // home | catalog | product | storefront | checkout | customer | seller | admin
+  catalogFilters: { category: "all", city: "all", sellerId: "all", minPrice: "", maxPrice: "", verifiedOnly: false, dealsOnly: false, search: "", sort: "popular" },
+  activeProductId: "p_1",
+  activeProductVariant: "",
+  activeProductQty: 1,
+  activeProductMediaTab: "photo",
+  activeProductDeliveryCity: "Hargeisa",
+  activeStorefrontId: "s_1",
+  customerTab: "orders",
+  sellerTab: "overview",
+  adminTab: "overview",
+  checkoutBuyNowItem: null
+};
+
+let activeCharts = [];
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.products && parsed.sellers) {
+        // Ensure image paths stay bound to current IMG constants
+        const seed = createSeedState();
+        parsed.products.forEach(p => {
+          const match = seed.products.find(sp => sp.id === p.id);
+          if (match) p.image = match.image;
+        });
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return createSeedState();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function t(key) {
+  return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+}
+
+function getCurrentUser() {
+  return state.users.find(u => u.id === state.currentUserId) || null;
+}
+
+function getSeller(sellerId) {
+  return state.sellers.find(s => s.id === sellerId);
+}
+
+function getProduct(productId) {
+  return state.products.find(p => p.id === productId);
+}
+
+function getEffectiveUnitPrice(product, qty) {
+  const discounted = +(product.price * (1 - (product.discountPct || 0) / 100)).toFixed(2);
+  if (!product.tiers || !product.tiers.length) return discounted;
+  let best = discounted;
+  const sorted = [...product.tiers].sort((a, b) => a.minQty - b.minQty);
+  for (const tier of sorted) {
+    if (qty >= tier.minQty) best = Math.min(best, tier.price);
+  }
+  return +best.toFixed(2);
+}
+
+function getVisibleProducts() {
+  // Enforce Seller Verification Gate: only active products from verified sellers appear in public marketplace
+  return state.products.filter(p => {
+    const seller = getSeller(p.sellerId);
+    return p.active && seller && seller.verificationStatus === "verified";
+  });
+}
+
+function showToast(msg, type = "success") {
+  const container = document.getElementById("toast-container");
+  const colors = type === "error" ? "bg-rose-600 text-white" : type === "warn" ? "bg-amber-600 text-white" : "bg-slate-900 text-white";
+  const el = document.createElement("div");
+  el.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 animate-fade`;
+  el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 3400);
+}
+
+function escapeHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+function fmtUsd(n) {
+  return "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/* ============================================================================
+   4. NAVIGATION & HEADER SYNC
+============================================================================ */
+function setLanguage(lang) {
+  state.lang = lang;
+  saveState();
+  renderAll();
+}
+
+function navigate(view, opts = {}) {
+  const user = getCurrentUser();
+  // Strict RBAC Enforcement
+  if (view === "admin" && (!user || user.role !== "admin")) {
+    showToast("Access denied: Administrator role required.", "error");
+    openAuthModal();
+    return;
+  }
+  if (view === "seller" && (!user || (user.role !== "seller" && user.role !== "admin"))) {
+    showToast("Access denied: Seller account required.", "error");
+    openAuthModal();
+    return;
+  }
+  if (view === "customer" && !user) {
+    openAuthModal();
+    return;
+  }
+
+  ui.view = view;
+  if (opts.productId) {
+    ui.activeProductId = opts.productId;
+    const prod = getProduct(opts.productId);
+    ui.activeProductVariant = prod && prod.variants.length ? prod.variants[0] : "Standard";
+    ui.activeProductQty = prod ? prod.moq : 1;
+    ui.activeProductMediaTab = "photo";
+  }
+  if (opts.sellerId) ui.activeStorefrontId = opts.sellerId;
+  if (opts.tab) {
+    if (view === "customer") ui.customerTab = opts.tab;
+    if (view === "seller") ui.sellerTab = opts.tab;
+    if (view === "admin") ui.adminTab = opts.tab;
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  renderAll();
+}
+
+function browseCategory(cat) {
+  ui.catalogFilters.category = cat;
+  ui.catalogFilters.dealsOnly = false;
+  ui.catalogFilters.sellerId = "all";
+  navigate("catalog");
+}
+
+function browseDeals() {
+  ui.catalogFilters.category = "all";
+  ui.catalogFilters.dealsOnly = true;
+  navigate("catalog");
+}
+
+function openWishlistShortcut() {
+  const user = getCurrentUser();
+  if (!user) { openAuthModal(); return; }
+  navigate("customer", { tab: "wishlist" });
+}
+
+function openRoleDashboardOrAuth() {
+  const user = getCurrentUser();
+  if (!user) { openAuthModal(); return; }
+  if (user.role === "admin") navigate("admin");
+  else if (user.role === "seller") navigate("seller");
+  else navigate("customer");
+}
+
+function destroyCharts() {
+  activeCharts.forEach(c => { try { c.destroy(); } catch (e) {} });
+  activeCharts = [];
+}
+
+function syncHeader() {
+  // Static i18n nodes
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  const searchEl = document.getElementById("global-search");
+  if (searchEl) searchEl.placeholder = t("search_placeholder");
+
+  // Lang toggle
+  document.getElementById("lang-en-btn").className = `px-2.5 py-0.5 font-semibold transition ${state.lang === "en" ? "bg-brand-600 text-white" : "bg-slate-800 text-slate-300 hover:text-white"}`;
+  document.getElementById("lang-so-btn").className = `px-2.5 py-0.5 font-semibold transition ${state.lang === "so" ? "bg-brand-600 text-white" : "bg-slate-800 text-slate-300 hover:text-white"}`;
+
+  // Badges
+  const cartCount = state.cart.reduce((s, i) => s + i.qty, 0);
+  const cb = document.getElementById("cart-badge");
+  cb.textContent = cartCount;
+  cb.classList.toggle("hidden", cartCount === 0);
+  const mcb = document.getElementById("mobile-cart-badge");
+  if (mcb) {
+    mcb.textContent = cartCount;
+    mcb.classList.toggle("hidden", cartCount === 0);
+  }
+  document.querySelectorAll(".mnav-btn").forEach(btn => {
+    const m = btn.getAttribute("data-mnav");
+    const active = (m === "home" && ui.view === "home")
+      || (m === "catalog" && (ui.view === "catalog" || ui.view === "product"))
+      || (m === "dashboard" && ["customer", "seller", "admin"].includes(ui.view));
+    btn.classList.toggle("text-brand-700", active);
+    btn.classList.toggle("text-slate-500", !active);
+  });
+
+  const wb = document.getElementById("wishlist-badge");
+  wb.textContent = state.wishlist.length;
+  wb.classList.toggle("hidden", state.wishlist.length === 0);
+
+  const cmp = document.getElementById("compare-badge");
+  cmp.textContent = state.compareIds.length;
+  cmp.classList.toggle("hidden", state.compareIds.length === 0);
+
+  // User display & Role quick links
+  const user = getCurrentUser();
+  const topAuth = document.getElementById("top-auth-btn");
+  const headerUserLabel = document.getElementById("header-user-label");
+  const quickLinks = document.getElementById("role-quick-links");
+
+  if (user) {
+    topAuth.textContent = `${user.name} (${user.role.toUpperCase()}) • ${t("switch_account")}`;
+    headerUserLabel.textContent = user.role === "admin" ? t("admin_dash") : user.role === "seller" ? t("seller_dash") : t("customer_dash");
+    let roleBtns = "";
+    if (user.role === "customer") {
+      roleBtns = `<button onclick="navigate('customer')" class="px-3 py-1 rounded-full bg-brand-50 text-brand-800 font-semibold text-xs hover:bg-brand-100">${t("customer_dash")}</button>`;
+    } else if (user.role === "seller") {
+      roleBtns = `<button onclick="navigate('seller')" class="px-3 py-1 rounded-full bg-brand-700 text-white font-semibold text-xs hover:bg-brand-800">${t("seller_dash")}</button>`;
+    } else if (user.role === "admin") {
+      roleBtns = `<button onclick="navigate('admin')" class="px-3 py-1 rounded-full bg-slate-900 text-white font-semibold text-xs hover:bg-slate-800">${t("admin_dash")}</button>`;
+    }
+    quickLinks.innerHTML = roleBtns;
+  } else {
+    topAuth.textContent = t("sign_in");
+    headerUserLabel.textContent = t("sign_in");
+    quickLinks.innerHTML = `<button onclick="openAuthModal('register-seller')" class="px-3 py-1 rounded-full bg-brand-50 text-brand-800 font-semibold text-xs hover:bg-brand-100">${t("become_seller")}</button>`;
+  }
+
+  // Highlight active nav pill
+  document.querySelectorAll(".nav-pill").forEach(btn => {
+    const nav = btn.getAttribute("data-nav");
+    const isActive = (nav === "home" && ui.view === "home")
+      || (nav === "catalog" && ui.view === "catalog" && ui.catalogFilters.category === "all" && !ui.catalogFilters.dealsOnly)
+      || (nav === "construction" && ui.view === "catalog" && ui.catalogFilters.category === "construction")
+      || (nav === "fashion" && ui.view === "catalog" && ui.catalogFilters.category === "fashion");
+    if (isActive) btn.classList.add("bg-slate-900", "text-white");
+    else btn.classList.remove("bg-slate-900", "text-white");
+  });
+}
+
+function renderAll() {
+  destroyCharts();
+  syncHeader();
+  const main = document.getElementById("app-main");
+  if (ui.view === "home") main.innerHTML = renderHomeView();
+  else if (ui.view === "catalog") main.innerHTML = renderCatalogView();
+  else if (ui.view === "product") main.innerHTML = renderProductDetailView();
+  else if (ui.view === "storefront") main.innerHTML = renderStorefrontView();
+  else if (ui.view === "checkout") main.innerHTML = renderCheckoutView();
+  else if (ui.view === "customer") main.innerHTML = renderCustomerDashboard();
+  else if (ui.view === "seller") main.innerHTML = renderSellerDashboard();
+  else if (ui.view === "admin") main.innerHTML = renderAdminDashboard();
+
+  renderCartDrawer();
+  if (window.lucide) lucide.createIcons();
+  initDashboardCharts();
+}
+
+/* ============================================================================
+   5. SEARCH WITH LIVE SUGGESTIONS
+============================================================================ */
+function handleSearchInput(val) {
+  const box = document.getElementById("search-suggestions");
+  const q = val.trim().toLowerCase();
+  if (!q) { box.classList.add("hidden"); return; }
+  const matches = getVisibleProducts().filter(p =>
+    p.titleEn.toLowerCase().includes(q) || p.titleSo.toLowerCase().includes(q) || p.city.toLowerCase().includes(q) || p.category.includes(q)
+  ).slice(0, 5);
+  const sellerMatches = state.sellers.filter(s => s.verificationStatus === "verified" && (s.businessName.toLowerCase().includes(q) || s.city.toLowerCase().includes(q))).slice(0, 2);
+
+  if (!matches.length && !sellerMatches.length) {
+    box.innerHTML = `<div class="p-4 text-xs text-slate-500">No matches found for "${escapeHtml(val)}"</div>`;
+  } else {
+    box.innerHTML = `
+      ${matches.map(p => `
+        <button onclick="selectSearchProduct('${p.id}')" class="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-slate-50 text-left border-b border-slate-100">
+          <img src="${p.image}" class="w-10 h-10 rounded-lg object-cover shrink-0" alt="" />
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(state.lang === "so" ? p.titleSo : p.titleEn)}</div>
+            <div class="text-[11px] text-slate-500">${p.city} • ${fmtUsd(getEffectiveUnitPrice(p, p.moq))}</div>
+          </div>
+        </button>
+      `).join("")}
+      ${sellerMatches.map(s => `
+        <button onclick="selectSearchSeller('${s.id}')" class="w-full px-4 py-2.5 flex items-center gap-2 hover:bg-brand-50 text-left">
+          <i data-lucide="store" class="w-4 h-4 text-brand-700"></i>
+          <span class="text-xs font-semibold text-brand-800">${escapeHtml(s.businessName)}</span>
+          <span class="text-[11px] text-slate-500 ml-auto">${s.city}</span>
+        </button>
+      `).join("")}
+    `;
+  }
+  box.classList.remove("hidden");
+  if (window.lucide) lucide.createIcons();
+}
+
+function selectSearchProduct(id) {
+  document.getElementById("search-suggestions").classList.add("hidden");
+  navigate("product", { productId: id });
+}
+
+function selectSearchSeller(id) {
+  document.getElementById("search-suggestions").classList.add("hidden");
+  navigate("storefront", { sellerId: id });
+}
+
+function handleSearchSubmit(e) {
+  e.preventDefault();
+  document.getElementById("search-suggestions").classList.add("hidden");
+  ui.catalogFilters.search = document.getElementById("global-search").value.trim();
+  ui.catalogFilters.category = "all";
+  navigate("catalog");
+}
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#global-search") && !e.target.closest("#search-suggestions")) {
+    const box = document.getElementById("search-suggestions");
+    if (box) box.classList.add("hidden");
+  }
+});
+
+/* ============================================================================
+   6. REUSABLE PRODUCT CARD
+============================================================================ */
+function renderProductCard(p) {
+  const seller = getSeller(p.sellerId);
+  const title = state.lang === "so" ? p.titleSo : p.titleEn;
+  const effPrice = getEffectiveUnitPrice(p, p.moq);
+  const isWish = state.wishlist.includes(p.id);
+  const isCmp = state.compareIds.includes(p.id);
+
+  return `
+    <div class="group bg-white rounded-2xl border border-slate-200 hover:border-brand-500 hover:shadow-lg transition flex flex-col overflow-hidden">
+      <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden cursor-pointer" onclick="navigate('product', {productId:'${p.id}'})">
+        <img src="${p.image}" alt="${escapeHtml(title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+        <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1">
+          ${p.discountPct > 0 ? `<span class="px-2 py-0.5 rounded-md bg-accent-600 text-white text-[11px] font-bold">-${p.discountPct}%</span>` : ""}
+          ${p.promoted ? `<span class="px-2 py-0.5 rounded-md bg-slate-900/80 text-amber-300 text-[10px] font-semibold">Featured</span>` : ""}
+        </div>
+        <div class="absolute top-2.5 right-2.5 flex flex-col gap-1.5">
+          <button onclick="event.stopPropagation(); toggleWishlist('${p.id}')" class="w-8 h-8 rounded-full bg-white/90 hover:bg-white shadow flex items-center justify-center ${isWish ? "text-rose-600" : "text-slate-600"}" title="Wishlist">
+            <i data-lucide="heart" class="w-4 h-4 ${isWish ? "fill-rose-600" : ""}"></i>
+          </button>
+          <button onclick="event.stopPropagation(); toggleCompare('${p.id}')" class="w-8 h-8 rounded-full bg-white/90 hover:bg-white shadow flex items-center justify-center ${isCmp ? "text-brand-700 ring-2 ring-brand-600" : "text-slate-600"}" title="Compare">
+            <i data-lucide="scale" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div class="p-3.5 flex-1 flex flex-col">
+        <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+          <span class="inline-flex items-center gap-1 truncate font-medium text-brand-700 cursor-pointer hover:underline" onclick="navigate('storefront', {sellerId:'${seller.id}'})">
+            <i data-lucide="badge-check" class="w-3.5 h-3.5 shrink-0"></i>
+            ${escapeHtml(seller.businessName)}
+          </span>
+          <span class="shrink-0 ml-1">${p.city}</span>
+        </div>
+        <h3 onclick="navigate('product', {productId:'${p.id}'})" class="text-sm font-semibold text-slate-900 line-clamp-2 cursor-pointer hover:text-brand-700 mb-2 leading-snug">${escapeHtml(title)}</h3>
+        <div class="mt-auto">
+          <div class="flex items-baseline gap-2 mb-1">
+            <span class="text-lg font-extrabold text-slate-900">${fmtUsd(effPrice)}</span>
+            ${p.discountPct > 0 ? `<span class="text-xs text-slate-400 line-through">${fmtUsd(p.price)}</span>` : ""}
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500 mb-3">
+            <span class="inline-flex items-center gap-1 text-amber-600 font-semibold">
+              <i data-lucide="star" class="w-3 h-3 fill-amber-500 text-amber-500"></i> ${p.rating.toFixed(1)} <span class="text-slate-400 font-normal">(${p.sales} sold)</span>
+            </span>
+            <span class="font-medium text-slate-600">${t("moq")}: ${p.moq}</span>
+          </div>
+          <button onclick="addToCart('${p.id}', null, ${p.moq})" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-brand-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> ${t("add_to_cart")}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   7. HOMEPAGE VIEW
+============================================================================ */
+function renderHomeView() {
+  const products = getVisibleProducts();
+  const deals = products.filter(p => p.discountPct >= 10);
+  const construction = products.filter(p => p.category === "construction");
+  const fashion = products.filter(p => p.category === "fashion");
+  const newArrivals = products.filter(p => p.isNew);
+  const verifiedSellers = state.sellers.filter(s => s.verificationStatus === "verified");
+
+  return `
+    <div class="space-y-10 animate-fade">
+      <!-- HERO BANNER -->
+      <section class="relative rounded-3xl overflow-hidden bg-slate-900 text-white shadow-xl">
+        <img src="${IMG.hero}" alt="SuuqLand Marketplace" class="absolute inset-0 w-full h-full object-cover opacity-40" />
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-brand-900/40"></div>
+        <div class="relative px-6 sm:px-10 py-10 sm:py-14 max-w-3xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-600/30 border border-brand-400/40 text-emerald-300 text-xs font-semibold mb-4">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ${t("hero_badge")}
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-3">${t("hero_title")}</h1>
+          <p class="text-sm sm:text-base text-slate-200 mb-6 leading-relaxed">${t("hero_sub")}</p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="browseCategory('all')" class="px-5 py-3 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-sm font-bold shadow-lg transition inline-flex items-center gap-2">
+              ${t("hero_cta_shop")} <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+            <button onclick="openAuthModal('register-seller')" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-white border border-white/25 text-sm font-semibold transition">
+              ${t("hero_cta_sell")}
+            </button>
+          </div>
+          <div class="mt-7 pt-5 border-t border-white/15 grid grid-cols-3 gap-4 text-xs">
+            <div><div class="font-extrabold text-base text-emerald-300">${verifiedSellers.length}</div><div class="text-slate-300">Verified Stores</div></div>
+            <div><div class="font-extrabold text-base text-amber-300">ZAAD • eDahab • WAAFI</div><div class="text-slate-300">Modular Local Payments</div></div>
+            <div><div class="font-extrabold text-base text-white">7-Stage</div><div class="text-slate-300">Logistics Tracking</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SPECIAL OFFERS -->
+      <section>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="flame" class="w-5 h-5 text-accent-600"></i> ${t("featured_deals")}
+          </h2>
+          <button onclick="browseDeals()" class="text-xs font-bold text-brand-700 hover:underline">${t("view_all")} →</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${deals.slice(0, 4).map(renderProductCard).join("")}
+        </div>
+      </section>
+
+      <!-- CONSTRUCTION MATERIALS SECTION -->
+      <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="hard-hat" class="w-5 h-5 text-accent-600"></i> ${t("cat_construction")}
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Retail &amp; contractor wholesale tiers with bulk quote requests</p>
+          </div>
+          <button onclick="browseCategory('construction')" class="text-xs font-bold text-brand-700 hover:underline">${t("view_all")} →</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${construction.map(renderProductCard).join("")}
+        </div>
+      </section>
+
+      <!-- CLOTHING & FASHION SECTION -->
+      <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="shirt" class="w-5 h-5 text-brand-700"></i> ${t("cat_fashion")}
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Contemporary Somali Dirac, modest abayas, heritage macawiis &amp; leather footwear</p>
+          </div>
+          <button onclick="browseCategory('fashion')" class="text-xs font-bold text-brand-700 hover:underline">${t("view_all")} →</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${fashion.map(renderProductCard).join("")}
+        </div>
+      </section>
+
+      <!-- FEATURED VERIFIED RETAILERS -->
+      <section>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="store" class="w-5 h-5 text-brand-700"></i> ${t("featured_retailers")}
+          </h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${verifiedSellers.map(s => {
+            const count = products.filter(p => p.sellerId === s.id).length;
+            return `
+              <div onclick="navigate('storefront', {sellerId:'${s.id}'})" class="bg-white rounded-2xl p-4 border border-slate-200 hover:border-brand-600 hover:shadow-md transition cursor-pointer flex flex-col">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="w-11 h-11 rounded-xl bg-brand-800 text-white font-extrabold flex items-center justify-center text-base shrink-0">${s.businessName.charAt(0)}</div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-sm text-slate-900 truncate flex items-center gap-1">
+                      ${escapeHtml(s.businessName)}
+                    </div>
+                    <div class="text-[11px] text-brand-700 font-semibold inline-flex items-center gap-1">
+                      <i data-lucide="badge-check" class="w-3.5 h-3.5"></i> ${t("verified_seller")}
+                    </div>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-500 line-clamp-2 mb-3">${escapeHtml(s.description)}</p>
+                <div class="mt-auto pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+                  <span><i data-lucide="map-pin" class="w-3 h-3 inline text-slate-400"></i> ${s.city}</span>
+                  <span class="font-semibold text-amber-600">★ ${s.rating.toFixed(1)} • ${count} items</span>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </section>
+
+      <!-- NEW ARRIVALS -->
+      <section>
+        <h2 class="text-xl font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-5 h-5 text-brand-600"></i> ${t("new_arrivals")}
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${newArrivals.slice(0, 4).map(renderProductCard).join("")}
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   8. PRODUCT LISTING / CATALOG VIEW (FILTERS & SORTING)
+============================================================================ */
+function renderCatalogView() {
+  const f = ui.catalogFilters;
+  let items = getVisibleProducts();
+
+  if (f.category !== "all") items = items.filter(p => p.category === f.category);
+  if (f.city !== "all") items = items.filter(p => p.city === f.city);
+  if (f.sellerId !== "all") items = items.filter(p => p.sellerId === f.sellerId);
+  if (f.dealsOnly) items = items.filter(p => p.discountPct > 0);
+  if (f.minPrice !== "") items = items.filter(p => getEffectiveUnitPrice(p, p.moq) >= Number(f.minPrice));
+  if (f.maxPrice !== "") items = items.filter(p => getEffectiveUnitPrice(p, p.moq) <= Number(f.maxPrice));
+  if (f.search) {
+    const q = f.search.toLowerCase();
+    items = items.filter(p => p.titleEn.toLowerCase().includes(q) || p.titleSo.toLowerCase().includes(q) || p.descEn.toLowerCase().includes(q));
+  }
+
+  if (f.sort === "price_asc") items.sort((a, b) => getEffectiveUnitPrice(a, a.moq) - getEffectiveUnitPrice(b, b.moq));
+  else if (f.sort === "price_desc") items.sort((a, b) => getEffectiveUnitPrice(b, b.moq) - getEffectiveUnitPrice(a, a.moq));
+  else if (f.sort === "newest") items.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+  else items.sort((a, b) => b.sales - a.sales);
+
+  const verifiedSellers = state.sellers.filter(s => s.verificationStatus === "verified");
+
+  return `
+    <div class="flex flex-col lg:flex-row gap-6 animate-fade">
+      <!-- SIDEBAR FILTERS -->
+      <aside class="w-full lg:w-64 shrink-0 bg-white rounded-2xl border border-slate-200 p-4 h-fit space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-slate-900">Filters</h3>
+          <button onclick="resetCatalogFilters()" class="text-xs text-brand-700 font-semibold hover:underline">Reset</button>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+          <select onchange="updateFilter('category', this.value)" class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 bg-slate-50">
+            <option value="all" ${f.category === "all" ? "selected" : ""}>All Categories</option>
+            <option value="construction" ${f.category === "construction" ? "selected" : ""}>Construction Materials</option>
+            <option value="fashion" ${f.category === "fashion" ? "selected" : ""}>Clothing &amp; Fashion</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Somaliland City</label>
+          <select onchange="updateFilter('city', this.value)" class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 bg-slate-50">
+            <option value="all" ${f.city === "all" ? "selected" : ""}>All Cities</option>
+            ${SOMALILAND_CITIES.map(c => `<option value="${c.name}" ${f.city === c.name ? "selected" : ""}>${c.name}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Verified Seller</label>
+          <select onchange="updateFilter('sellerId', this.value)" class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 bg-slate-50">
+            <option value="all" ${f.sellerId === "all" ? "selected" : ""}>All Sellers</option>
+            ${verifiedSellers.map(s => `<option value="${s.id}" ${f.sellerId === s.id ? "selected" : ""}>${escapeHtml(s.businessName)}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Price Range (USD)</label>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="number" placeholder="Min $" value="${escapeHtml(f.minPrice)}" onchange="updateFilter('minPrice', this.value)" class="w-full text-xs border border-slate-200 rounded-xl px-2.5 py-2 bg-slate-50" />
+            <input type="number" placeholder="Max $" value="${escapeHtml(f.maxPrice)}" onchange="updateFilter('maxPrice', this.value)" class="w-full text-xs border border-slate-200 rounded-xl px-2.5 py-2 bg-slate-50" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+          <input type="checkbox" ${f.dealsOnly ? "checked" : ""} onchange="updateFilter('dealsOnly', this.checked)" class="rounded text-brand-700" />
+          <span>Special Offers / Discounts Only</span>
+        </label>
+      </aside>
+
+      <!-- PRODUCT GRID -->
+      <div class="flex-1">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-sm font-bold text-slate-900">
+            ${items.length} product${items.length === 1 ? "" : "s"} found
+            ${f.search ? `<span class="text-xs font-normal text-slate-500 ml-1">for "${escapeHtml(f.search)}"</span>` : ""}
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-slate-500">Sort by:</span>
+            <select onchange="updateFilter('sort', this.value)" class="border border-slate-200 rounded-xl px-3 py-1.5 bg-slate-50 font-semibold">
+              <option value="popular" ${f.sort === "popular" ? "selected" : ""}>Most Popular</option>
+              <option value="price_asc" ${f.sort === "price_asc" ? "selected" : ""}>Price: Low to High</option>
+              <option value="price_desc" ${f.sort === "price_desc" ? "selected" : ""}>Price: High to Low</option>
+              <option value="newest" ${f.sort === "newest" ? "selected" : ""}>Newest Arrivals</option>
+            </select>
+          </div>
+        </div>
+        ${items.length ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${items.map(renderProductCard).join("")}
+          </div>
+        ` : `
+          <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+            <p class="text-slate-600 font-semibold mb-2">No products match your current filters.</p>
+            <button onclick="resetCatalogFilters()" class="px-4 py-2 rounded-xl bg-brand-700 text-white text-xs font-semibold">Clear Filters</button>
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function updateFilter(key, val) {
+  ui.catalogFilters[key] = val;
+  renderAll();
+}
+
+function resetCatalogFilters() {
+  ui.catalogFilters = { category: "all", city: "all", sellerId: "all", minPrice: "", maxPrice: "", verifiedOnly: false, dealsOnly: false, search: "", sort: "popular" };
+  document.getElementById("global-search").value = "";
+  renderAll();
+}
+
+/* ============================================================================
+   9. PRODUCT DETAILS PAGE (WHOLESALE TIERS, QUOTE, CONTACT, REVIEWS)
+============================================================================ */
+function renderProductDetailView() {
+  const p = getProduct(ui.activeProductId);
+  if (!p) return `<div class="p-8 text-center">Product not found.</div>`;
+  const seller = getSeller(p.sellerId);
+  const title = state.lang === "so" ? p.titleSo : p.titleEn;
+  const desc = state.lang === "so" ? p.descSo : p.descEn;
+  const qty = Math.max(p.moq, ui.activeProductQty || p.moq);
+  const unitPrice = getEffectiveUnitPrice(p, qty);
+  const lineTotal = unitPrice * qty;
+  const cityObj = SOMALILAND_CITIES.find(c => c.name === ui.activeProductDeliveryCity) || SOMALILAND_CITIES[0];
+  const prodReviews = state.reviews.filter(r => r.productId === p.id);
+
+  return `
+    <div class="space-y-6 animate-fade">
+      <button onclick="navigate('catalog')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-brand-700">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Marketplace
+      </button>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 bg-white rounded-3xl border border-slate-200 p-5 sm:p-7">
+        <!-- MEDIA COLUMN -->
+        <div class="lg:col-span-5 space-y-3">
+          <div class="aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 relative border border-slate-200">
+            ${ui.activeProductMediaTab === "video" ? `
+              <div class="w-full h-full bg-slate-900 text-white flex flex-col items-center justify-center p-6 text-center">
+                <i data-lucide="play-circle" class="w-14 h-14 text-emerald-400 mb-3"></i>
+                <div class="font-bold text-sm mb-1">Product Video Showcase</div>
+                <p class="text-xs text-slate-300 max-w-xs">Verified seller product inspection clip (HD 1080p) ready for cloud video CDN streaming in production.</p>
+              </div>
+            ` : `
+              <img src="${p.image}" alt="${escapeHtml(title)}" class="w-full h-full object-cover" />
+            `}
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="ui.activeProductMediaTab='photo'; renderAll()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${ui.activeProductMediaTab === 'photo' ? 'border-brand-700 bg-brand-50 text-brand-800' : 'border-slate-200 text-slate-600'}">Photos</button>
+            ${p.hasVideo ? `<button onclick="ui.activeProductMediaTab='video'; renderAll()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border inline-flex items-center gap-1 ${ui.activeProductMediaTab === 'video' ? 'border-brand-700 bg-brand-50 text-brand-800' : 'border-slate-200 text-slate-600'}"><i data-lucide="video" class="w-3.5 h-3.5"></i> Product Video</button>` : ""}
+          </div>
+
+          <!-- SELLER CARD -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigate('storefront', {sellerId:'${seller.id}'})">
+                <div class="w-10 h-10 rounded-xl bg-brand-800 text-white font-bold flex items-center justify-center">${seller.businessName.charAt(0)}</div>
+                <div>
+                  <div class="font-bold text-sm text-slate-900 hover:text-brand-700">${escapeHtml(seller.businessName)}</div>
+                  <div class="text-[11px] text-brand-700 font-semibold inline-flex items-center gap-1">
+                    <i data-lucide="badge-check" class="w-3.5 h-3.5"></i> ${t("verified_seller")} • ${seller.city}
+                  </div>
+                </div>
+              </div>
+              <button onclick="navigate('storefront', {sellerId:'${seller.id}'})" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-100">Visit Store</button>
+            </div>
+            <div class="flex gap-2 mt-3">
+              <button onclick="openMessageModal('${seller.id}', '${p.id}')" class="flex-1 py-2 rounded-xl border border-brand-700 text-brand-800 hover:bg-brand-50 text-xs font-bold inline-flex items-center justify-center gap-1.5">
+                <i data-lucide="message-square" class="w-3.5 h-3.5"></i> ${t("contact_seller")}
+              </button>
+              <button onclick="openQuoteModal('${p.id}')" class="flex-1 py-2 rounded-xl border border-slate-300 text-slate-800 hover:bg-slate-100 text-xs font-bold inline-flex items-center justify-center gap-1.5">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i> ${t("request_quote")}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- INFO & ORDERING COLUMN -->
+        <div class="lg:col-span-7 space-y-5">
+          <div>
+            <div class="flex items-center gap-2 text-xs text-slate-500 mb-1.5">
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 font-semibold capitalize">${p.category}</span>
+              <span>•</span>
+              <span class="text-amber-600 font-bold">★ ${p.rating.toFixed(1)} (${prodReviews.length} reviews)</span>
+              <span>•</span>
+              <span class="${p.stock > 0 ? 'text-emerald-700' : 'text-rose-600'} font-semibold">${p.stock > 0 ? `${t("in_stock")} (${p.stock})` : t("out_of_stock")}</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">${escapeHtml(title)}</h1>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">${escapeHtml(desc)}</p>
+          </div>
+
+          <!-- PRICE & WHOLESALE TIERS -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+            <div class="flex items-baseline gap-3 mb-3">
+              <span class="text-3xl font-extrabold text-slate-900">${fmtUsd(unitPrice)}</span>
+              <span class="text-xs text-slate-500">/ unit</span>
+              ${p.discountPct > 0 ? `<span class="text-sm text-slate-400 line-through">${fmtUsd(p.price)}</span><span class="px-2 py-0.5 rounded bg-accent-100 text-accent-700 text-xs font-bold">Save ${p.discountPct}%</span>` : ""}
+            </div>
+            <div class="text-xs font-bold text-slate-700 mb-2">${t("wholesale_tiers")} (${t("moq")}: ${p.moq})</div>
+            <div class="grid grid-cols-3 gap-2">
+              ${p.tiers.map(tier => {
+                const active = unitPrice === tier.price;
+                return `
+                  <button onclick="ui.activeProductQty=${tier.minQty}; renderAll()" class="p-2.5 rounded-xl border text-left transition ${active ? 'border-brand-700 bg-brand-50' : 'border-slate-200 bg-white hover:border-slate-300'}">
+                    <div class="text-[11px] text-slate-500">${tier.minQty}+ units</div>
+                    <div class="font-extrabold text-sm text-slate-900">${fmtUsd(tier.price)}</div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <!-- VARIATIONS -->
+          <div>
+            <div class="text-xs font-bold text-slate-700 mb-2">Select Variation: <span class="text-brand-700">${escapeHtml(ui.activeProductVariant)}</span></div>
+            <div class="flex flex-wrap gap-2">
+              ${p.variants.map(v => `
+                <button onclick="ui.activeProductVariant='${escapeHtml(v)}'; renderAll()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${ui.activeProductVariant === v ? 'border-brand-700 bg-brand-700 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'}">${escapeHtml(v)}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- QUANTITY & DELIVERY ESTIMATE -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Quantity (Min ${p.moq})</label>
+              <div class="flex items-center gap-2">
+                <button onclick="changeDetailQty(-1, ${p.moq})" class="w-9 h-9 rounded-xl border border-slate-300 font-bold hover:bg-slate-100">-</button>
+                <input type="number" min="${p.moq}" value="${qty}" onchange="ui.activeProductQty=Math.max(${p.moq}, parseInt(this.value)||${p.moq}); renderAll()" class="w-20 text-center py-2 border border-slate-300 rounded-xl text-sm font-bold" />
+                <button onclick="changeDetailQty(1, ${p.moq})" class="w-9 h-9 rounded-xl border border-slate-300 font-bold hover:bg-slate-100">+</button>
+                <span class="text-xs font-bold text-slate-700 ml-1">Total: ${fmtUsd(lineTotal)}</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">${t("delivery_estimate")}</label>
+              <div class="flex items-center gap-2">
+                <select onchange="ui.activeProductDeliveryCity=this.value; renderAll()" class="text-xs border border-slate-300 rounded-xl px-2.5 py-2 bg-white font-semibold">
+                  ${SOMALILAND_CITIES.map(c => `<option value="${c.name}" ${c.name === ui.activeProductDeliveryCity ? "selected" : ""}>${c.name}</option>`).join("")}
+                </select>
+                <span class="text-xs text-slate-600">${cityObj.eta} (${fmtUsd(cityObj.fee)})</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 PURCHASING METHODS -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
+            <button onclick="buyNow('${p.id}', '${escapeHtml(ui.activeProductVariant)}', ${qty})" class="w-full py-3 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-bold text-sm shadow transition">
+              ${t("buy_now")}
+            </button>
+            <button onclick="addToCart('${p.id}', '${escapeHtml(ui.activeProductVariant)}', ${qty})" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-brand-800 text-white font-bold text-sm transition">
+              ${t("add_to_cart")}
+            </button>
+            <button onclick="openQuoteModal('${p.id}')" class="w-full py-3 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-800 font-bold text-sm transition">
+              ${t("request_quote")}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SPECIFICATIONS & REVIEWS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5">
+          <h3 class="font-extrabold text-base text-slate-900 mb-3">${t("specifications")}</h3>
+          <dl class="divide-y divide-slate-100 text-xs">
+            ${Object.entries(p.specs).map(([k, v]) => `
+              <div class="py-2.5 flex justify-between gap-4">
+                <dt class="text-slate-500 font-medium">${escapeHtml(k)}</dt>
+                <dd class="text-slate-900 font-semibold text-right">${escapeHtml(v)}</dd>
+              </div>
+            `).join("")}
+          </dl>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-extrabold text-base text-slate-900">${t("customer_reviews")} (${prodReviews.length})</h3>
+            <button onclick="openReviewModal('${p.id}')" class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-800 text-xs font-bold hover:bg-brand-100">Write a Review</button>
+          </div>
+          <div class="space-y-3">
+            ${prodReviews.length ? prodReviews.map(r => `
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="font-bold text-slate-900">${escapeHtml(r.author)} <span class="text-slate-400 font-normal">• ${escapeHtml(r.city)}</span></span>
+                  <span class="text-amber-500 font-bold">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+                </div>
+                <p class="text-xs text-slate-600">${escapeHtml(r.comment)}</p>
+              </div>
+            `).join("") : `<p class="text-xs text-slate-500">No reviews yet. Be the first to review this product.</p>`}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function changeDetailQty(delta, moq) {
+  ui.activeProductQty = Math.max(moq, (ui.activeProductQty || moq) + delta);
+  renderAll();
+}
+
+/* ============================================================================
+   10. SELLER STOREFRONT VIEW
+============================================================================ */
+function renderStorefrontView() {
+  const s = getSeller(ui.activeStorefrontId);
+  if (!s) return `<div class="p-8 text-center">Storefront not found.</div>`;
+  const storeProducts = getVisibleProducts().filter(p => p.sellerId === s.id);
+
+  return `
+    <div class="space-y-6 animate-fade">
+      <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+        <div class="h-32 sm:h-40 bg-gradient-to-r from-brand-900 via-brand-800 to-slate-900 relative"></div>
+        <div class="px-6 pb-6 -mt-10 relative flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div class="flex items-end gap-4">
+            <div class="w-20 h-20 rounded-2xl bg-white p-1.5 shadow-lg border border-slate-200">
+              <div class="w-full h-full rounded-xl bg-brand-800 text-white font-extrabold text-2xl flex items-center justify-center">${s.businessName.charAt(0)}</div>
+            </div>
+            <div class="pb-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">${escapeHtml(s.businessName)}</h1>
+                ${s.verificationStatus === "verified" ? `<span class="px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-800 text-xs font-bold inline-flex items-center gap-1"><i data-lucide="badge-check" class="w-3.5 h-3.5"></i> ${t("verified_seller")}</span>` : ""}
+              </div>
+              <div class="text-xs text-slate-500 mt-1">${s.city}, ${s.district} • ${s.phone} • ★ ${s.rating.toFixed(1)} (${s.reviewCount} ratings)</div>
+            </div>
+          </div>
+          <button onclick="openMessageModal('${s.id}', '')" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold inline-flex items-center gap-1.5 self-start sm:self-auto">
+            <i data-lucide="message-square" class="w-4 h-4"></i> ${t("contact_seller")}
+          </button>
+        </div>
+        <div class="px-6 pb-6 text-sm text-slate-600 border-t border-slate-100 pt-4">${escapeHtml(s.description)}</div>
+      </div>
+
+      <h2 class="text-lg font-extrabold text-slate-900">Store Catalog (${storeProducts.length})</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        ${storeProducts.map(renderProductCard).join("")}
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   11. CART, WISHLIST, COMPARE & CHECKOUT (ZAAD / eDahab / WAAFI FALLBACK)
+============================================================================ */
+function addToCart(productId, variant, qty) {
+  const p = getProduct(productId);
+  if (!p) return;
+  const chosenVar = variant || (p.variants && p.variants[0]) || "Standard";
+  const addQty = Math.max(p.moq, qty || p.moq);
+  const existing = state.cart.find(c => c.productId === productId && c.variant === chosenVar);
+  if (existing) existing.qty += addQty;
+  else state.cart.push({ productId, variant: chosenVar, qty: addQty });
+  saveState();
+  syncHeader();
+  renderCartDrawer();
+  showToast(`Added ${addQty}× ${p.titleEn} to cart.`);
+}
+
+function buyNow(productId, variant, qty) {
+  const user = getCurrentUser();
+  if (!user) { openAuthModal(); return; }
+  ui.checkoutBuyNowItem = { productId, variant: variant || "Standard", qty };
+  navigate("checkout");
+}
+
+function updateCartQty(idx, delta) {
+  const item = state.cart[idx];
+  if (!item) return;
+  const p = getProduct(item.productId);
+  const next = item.qty + delta;
+  if (next < (p ? p.moq : 1)) state.cart.splice(idx, 1);
+  else item.qty = next;
+  saveState();
+  syncHeader();
+  renderCartDrawer();
+}
+
+function removeCartItem(idx) {
+  state.cart.splice(idx, 1);
+  saveState();
+  syncHeader();
+  renderCartDrawer();
+}
+
+function toggleCartDrawer(open) {
+  const drawer = document.getElementById("cart-drawer");
+  const bd = document.getElementById("cart-drawer-backdrop");
+  if (open) {
+    renderCartDrawer();
+    bd.classList.remove("hidden");
+    drawer.classList.remove("translate-x-full");
+  } else {
+    bd.classList.add("hidden");
+    drawer.classList.add("translate-x-full");
+  }
+}
+
+function renderCartDrawer() {
+  const body = document.getElementById("cart-drawer-items");
+  const footer = document.getElementById("cart-drawer-footer");
+  if (!state.cart.length) {
+    body.innerHTML = `<div class="py-16 text-center text-sm text-slate-500">${t("empty_cart")}</div>`;
+    footer.innerHTML = "";
+    return;
+  }
+  let subtotal = 0;
+  body.innerHTML = state.cart.map((item, idx) => {
+    const p = getProduct(item.productId);
+    if (!p) return "";
+    const unit = getEffectiveUnitPrice(p, item.qty);
+    subtotal += unit * item.qty;
+    return `
+      <div class="flex gap-3 p-3 rounded-2xl border border-slate-200 bg-white">
+        <img src="${p.image}" class="w-16 h-16 rounded-xl object-cover shrink-0" alt="" />
+        <div class="flex-1 min-w-0">
+          <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(state.lang === "so" ? p.titleSo : p.titleEn)}</div>
+          <div class="text-[11px] text-slate-500">${escapeHtml(item.variant)} • ${fmtUsd(unit)}/ea</div>
+          <div class="flex items-center justify-between mt-2">
+            <div class="inline-flex items-center border border-slate-200 rounded-lg">
+              <button onclick="updateCartQty(${idx}, -1)" class="px-2 py-0.5 text-xs font-bold hover:bg-slate-100">-</button>
+              <span class="px-2 text-xs font-bold">${item.qty}</span>
+              <button onclick="updateCartQty(${idx}, 1)" class="px-2 py-0.5 text-xs font-bold hover:bg-slate-100">+</button>
+            </div>
+            <button onclick="removeCartItem(${idx})" class="text-xs text-rose-600 hover:underline">Remove</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  footer.innerHTML = `
+    <div class="flex items-center justify-between text-sm font-extrabold text-slate-900 mb-3">
+      <span>Subtotal (USD)</span>
+      <span>${fmtUsd(subtotal)}</span>
+    </div>
+    <button onclick="proceedToCheckoutFromCart()" class="w-full py-3 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-bold text-sm transition">${t("checkout")}</button>
+  `;
+}
+
+function proceedToCheckoutFromCart() {
+  toggleCartDrawer(false);
+  const user = getCurrentUser();
+  if (!user) { openAuthModal(); return; }
+  ui.checkoutBuyNowItem = null;
+  navigate("checkout");
+}
+
+function toggleWishlist(productId) {
+  const i = state.wishlist.indexOf(productId);
+  if (i >= 0) { state.wishlist.splice(i, 1); showToast("Removed from wishlist."); }
+  else { state.wishlist.push(productId); showToast("Saved to wishlist."); }
+  saveState();
+  renderAll();
+}
+
+function toggleCompare(productId) {
+  const i = state.compareIds.indexOf(productId);
+  if (i >= 0) { state.compareIds.splice(i, 1); showToast("Removed from comparison."); }
+  else {
+    if (state.compareIds.length >= 3) { showToast("You can compare up to 3 products at once.", "warn"); return; }
+    state.compareIds.push(productId);
+    showToast("Added to product comparison.");
+  }
+  saveState();
+  renderAll();
+}
+
+function openCompareModal() {
+  const items = state.compareIds.map(getProduct).filter(Boolean);
+  openModal(`
+    <div class="p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-extrabold text-lg text-slate-900">Compare Products (${items.length}/3)</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      ${items.length ? `
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200">
+                <th class="py-2 pr-3 text-slate-500">Attribute</th>
+                ${items.map(p => `<th class="py-2 px-2 font-bold text-slate-900">${escapeHtml(p.titleEn)}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="py-2 text-slate-500">Unit Price</td>${items.map(p => `<td class="py-2 px-2 font-bold text-brand-700">${fmtUsd(getEffectiveUnitPrice(p, p.moq))}</td>`).join("")}</tr>
+              <tr><td class="py-2 text-slate-500">MOQ</td>${items.map(p => `<td class="py-2 px-2">${p.moq} units</td>`).join("")}</tr>
+              <tr><td class="py-2 text-slate-500">City</td>${items.map(p => `<td class="py-2 px-2">${p.city}</td>`).join("")}</tr>
+              <tr><td class="py-2 text-slate-500">Rating</td>${items.map(p => `<td class="py-2 px-2 text-amber-600 font-bold">★ ${p.rating.toFixed(1)}</td>`).join("")}</tr>
+              <tr><td class="py-2 text-slate-500">Stock</td>${items.map(p => `<td class="py-2 px-2">${p.stock}</td>`).join("")}</tr>
+              <tr><td class="py-2"></td>${items.map(p => `<td class="py-2 px-2"><button onclick="closeModal(); navigate('product',{productId:'${p.id}'})" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold">View</button></td>`).join("")}</tr>
+            </tbody>
+          </table>
+        </div>
+      ` : `<p class="text-sm text-slate-500 py-6 text-center">Click the scale icon on any product card to compare up to 3 items side by side.</p>`}
+    </div>
+  `, "max-w-3xl");
+}
+
+function renderCheckoutView() {
+  const user = getCurrentUser();
+  const items = ui.checkoutBuyNowItem ? [ui.checkoutBuyNowItem] : state.cart;
+  if (!items.length) return `<div class="bg-white rounded-2xl p-10 text-center"><p class="text-slate-600 mb-3">${t("empty_cart")}</p><button onclick="navigate('catalog')" class="px-4 py-2 rounded-xl bg-brand-700 text-white text-xs font-bold">Browse Products</button></div>`;
+
+  const selectedCity = user?.city || "Hargeisa";
+  const cityObj = SOMALILAND_CITIES.find(c => c.name === selectedCity) || SOMALILAND_CITIES[0];
+  let subtotal = 0;
+  items.forEach(i => {
+    const p = getProduct(i.productId);
+    if (p) subtotal += getEffectiveUnitPrice(p, i.qty) * i.qty;
+  });
+
+  return `
+    <div class="max-w-4xl mx-auto animate-fade">
+      <h1 class="text-2xl font-extrabold text-slate-900 mb-5">Checkout &amp; Local Mobile Payment</h1>
+      <form onsubmit="submitOrder(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 space-y-5">
+          <!-- DELIVERY ADDRESS -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <h2 class="font-bold text-sm text-slate-900 flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-brand-700"></i> 1. Somaliland Delivery Address</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">City</label>
+                <select id="chk-city" onchange="updateCheckoutCityFee()" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2.5 bg-white">
+                  ${SOMALILAND_CITIES.map(c => `<option value="${c.name}" ${c.name === selectedCity ? "selected" : ""}>${c.name} (${fmtUsd(c.fee)} • ${c.eta})</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">District</label>
+                <input id="chk-district" required value="${escapeHtml(user?.district || cityObj.districts[0])}" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2.5" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Street / Landmark</label>
+              <input id="chk-address" required value="${escapeHtml(user?.address || "")}" placeholder="e.g. Jigjiga Yar, near Masjid..." class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2.5" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Recipient Phone</label>
+              <input id="chk-phone" required value="${escapeHtml(user?.phone || "+252 63 ")}" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2.5" />
+            </div>
+          </div>
+
+          <!-- MODULAR PAYMENT (ZAAD / eDahab / WAAFI) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <h2 class="font-bold text-sm text-slate-900 flex items-center gap-2"><i data-lucide="wallet" class="w-4 h-4 text-accent-600"></i> 2. Payment Method (ZAAD / eDahab / WAAFI)</h2>
+            <div class="grid grid-cols-3 gap-2.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="pay_provider" value="ZAAD" checked onchange="updatePaymentInstructions()" class="peer sr-only" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-center">
+                  <div class="font-extrabold text-sm text-emerald-800">ZAAD</div>
+                  <div class="text-[10px] text-slate-500">Telesom USD</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="pay_provider" value="eDahab" onchange="updatePaymentInstructions()" class="peer sr-only" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-600 peer-checked:bg-amber-50 text-center">
+                  <div class="font-extrabold text-sm text-amber-800">eDahab</div>
+                  <div class="text-[10px] text-slate-500">Somtel USD</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="pay_provider" value="WAAFI" onchange="updatePaymentInstructions()" class="peer sr-only" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-sky-600 peer-checked:bg-sky-50 text-center">
+                  <div class="font-extrabold text-sm text-sky-800">WAAFI</div>
+                  <div class="text-[10px] text-slate-500">WAAFI Pay</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1.5">
+              <div class="font-bold flex items-center gap-1.5"><i data-lucide="shield-alert" class="w-4 h-4"></i> MVP Manual Payment Confirmation Fallback</div>
+              <p id="pay-instructions">Send the exact USD total to SuuqLand ZAAD Merchant <strong>#401288</strong> and enter your transaction reference below. Payments are never auto-simulated; an administrator verifies your reference before advancing to Stage 2 (Payment Confirmed).</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Payer Mobile Number</label>
+                <input id="chk-payer-phone" required value="${escapeHtml(user?.phone || "+252 63 ")}" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2.5" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Transaction Reference ID</label>
+                <input id="chk-pay-ref" required placeholder="e.g. ZAAD-99201844" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2.5 uppercase" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ORDER SUMMARY -->
+        <div class="lg:col-span-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sticky top-24 space-y-4">
+            <h2 class="font-bold text-sm text-slate-900">Order Summary</h2>
+            <div class="space-y-2.5 max-h-60 overflow-y-auto">
+              ${items.map(i => {
+                const p = getProduct(i.productId);
+                const unit = getEffectiveUnitPrice(p, i.qty);
+                return `
+                  <div class="flex justify-between text-xs gap-2">
+                    <span class="text-slate-700 truncate">${i.qty}× ${escapeHtml(p.titleEn)}</span>
+                    <span class="font-bold text-slate-900 shrink-0">${fmtUsd(unit * i.qty)}</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+            <div class="border-t border-slate-100 pt-3 space-y-1.5 text-xs">
+              <div class="flex justify-between text-slate-600"><span>Subtotal</span><span>${fmtUsd(subtotal)}</span></div>
+              <div class="flex justify-between text-slate-600"><span>Delivery Fee</span><span id="chk-fee-display">${fmtUsd(cityObj.fee)}</span></div>
+              <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-100"><span>Total (USD)</span><span id="chk-total-display" data-subtotal="${subtotal}">${fmtUsd(subtotal + cityObj.fee)}</span></div>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow transition">
+              Place Order &amp; Submit Payment Reference
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  `;
+}
+
+function updateCheckoutCityFee() {
+  const city = document.getElementById("chk-city").value;
+  const obj = SOMALILAND_CITIES.find(c => c.name === city) || SOMALILAND_CITIES[0];
+  const totEl = document.getElementById("chk-total-display");
+  const sub = Number(totEl.getAttribute("data-subtotal") || 0);
+  document.getElementById("chk-fee-display").textContent = fmtUsd(obj.fee);
+  totEl.textContent = fmtUsd(sub + obj.fee);
+}
+
+function updatePaymentInstructions() {
+  const prov = document.querySelector('input[name="pay_provider"]:checked')?.value || "ZAAD";
+  const codes = { ZAAD: "ZAAD Merchant #401288 (Telesom)", eDahab: "eDahab Merchant #709122 (Somtel)", WAAFI: "WAAFI Merchant ID #SL-8820" };
+  document.getElementById("pay-instructions").innerHTML = `Send the exact USD total to SuuqLand <strong>${codes[prov]}</strong> and enter your transaction reference below. Payments are never auto-simulated; an administrator verifies your reference before advancing to Stage 2 (Payment Confirmed).`;
+}
+
+function submitOrder(e) {
+  e.preventDefault();
+  const user = getCurrentUser();
+  const items = ui.checkoutBuyNowItem ? [ui.checkoutBuyNowItem] : state.cart;
+  const city = document.getElementById("chk-city").value;
+  const cityObj = SOMALILAND_CITIES.find(c => c.name === city) || SOMALILAND_CITIES[0];
+  const district = document.getElementById("chk-district").value.trim();
+  const address = document.getElementById("chk-address").value.trim();
+  const phone = document.getElementById("chk-phone").value.trim();
+  const provider = document.querySelector('input[name="pay_provider"]:checked')?.value || "ZAAD";
+  const payerPhone = document.getElementById("chk-payer-phone").value.trim();
+  const payRef = document.getElementById("chk-pay-ref").value.trim().toUpperCase();
+
+  // Group items by seller so each vendor receives its own order
+  const bySeller = {};
+  items.forEach(i => {
+    const p = getProduct(i.productId);
+    if (!p) return;
+    if (!bySeller[p.sellerId]) bySeller[p.sellerId] = [];
+    bySeller[p.sellerId].push({ product: p, item: i });
+  });
+
+  Object.entries(bySeller).forEach(([sellerId, list]) => {
+    let sub = 0;
+    const orderItems = list.map(({ product, item }) => {
+      const unit = getEffectiveUnitPrice(product, item.qty);
+      sub += unit * item.qty;
+      product.stock = Math.max(0, product.stock - item.qty);
+      product.sales += item.qty;
+      return { productId: product.id, title: product.titleEn, variant: item.variant, qty: item.qty, unitPrice: unit };
+    });
+    const isConstruction = list[0].product.category === "construction";
+    const commPct = isConstruction ? state.platformConfig.commissionConstruction : state.platformConfig.commissionFashion;
+    const ordId = "ORD-SL-2026-" + Math.floor(1050 + Math.random() * 8900);
+    state.orders.unshift({
+      id: ordId,
+      customerId: user.id,
+      sellerId,
+      createdAt: "2026-12-15 20:10",
+      stage: "order_placed",
+      isDelayed: false,
+      items: orderItems,
+      subtotal: +sub.toFixed(2),
+      deliveryFee: cityObj.fee,
+      commissionPct: commPct,
+      commissionUsd: +(sub * commPct / 100).toFixed(2),
+      total: +(sub + cityObj.fee).toFixed(2),
+      shipping: { city, district, address, phone },
+      payment: { provider, mode: "MVP Manual Confirmation Pending", reference: payRef, payerPhone, status: "pending_verification" },
+      logistics: { carrier: "Pending Assignment", trackingRef: "—", eta: cityObj.eta },
+      timeline: [{ stage: "order_placed", at: "Just now", note: `Order placed via ${provider} (Ref: ${payRef}). Awaiting server/admin payment verification.` }]
+    });
+  });
+
+  if (!ui.checkoutBuyNowItem) state.cart = [];
+  ui.checkoutBuyNowItem = null;
+  saveState();
+  showToast("Order placed! Payment reference submitted for verification.");
+  navigate("customer", { tab: "orders" });
+}
+
+/* ============================================================================
+   12. 7-STAGE VISUAL LOGISTICS TIMELINE COMPONENT
+============================================================================ */
+function renderLogisticsTimeline(order) {
+  if (order.stage === "cancelled") {
+    return `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">Order Cancelled</div>`;
+  }
+  const currentIdx = LOGISTICS_STAGES.indexOf(order.stage);
+  return `
+    <div class="py-3">
+      <div class="grid grid-cols-1 sm:grid-cols-7 gap-2 sm:gap-1 items-start">
+        ${LOGISTICS_STAGES.map((st, idx) => {
+          const done = idx <= currentIdx;
+          const active = idx === currentIdx;
+          return `
+            <div class="flex sm:flex-col items-center gap-2.5 sm:gap-0 sm:text-center">
+              <div class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[10px] font-bold ${active ? 'bg-accent-600 text-white ring-4 ring-accent-100' : done ? 'bg-brand-700 text-white' : 'bg-slate-200 text-slate-500'}">
+                ${done ? "✓" : idx + 1}
+              </div>
+              <div class="sm:mt-1.5 text-xs sm:text-[10px] leading-tight font-semibold ${done ? 'text-slate-900' : 'text-slate-400'}">${t("stage_" + st)}</div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+      <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+        <span><strong>Carrier:</strong> ${escapeHtml(order.logistics.carrier)} • <strong>Ref:</strong> ${escapeHtml(order.logistics.trackingRef)}</span>
+        <span class="text-slate-400">Status updates verified by carrier &amp; dispatch team (no simulated GPS).</span>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   13. CUSTOMER DASHBOARD
+============================================================================ */
+function renderCustomerDashboard() {
+  const user = getCurrentUser();
+  const myOrders = state.orders.filter(o => o.customerId === user.id);
+  const myQuotes = state.quotes.filter(q => q.customerId === user.id);
+  const myMsgs = state.messages.filter(m => m.fromUserId === user.id);
+  const wishProducts = state.wishlist.map(getProduct).filter(Boolean);
+
+  return `
+    <div class="space-y-6 animate-fade">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">${t("customer_dash")}</h1>
+          <p class="text-xs text-slate-500">${escapeHtml(user.name)} • ${escapeHtml(user.email)} • ${escapeHtml(user.city || "Hargeisa")}</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          ${["orders", "wishlist", "quotes", "messages", "profile"].map(tab => `
+            <button onclick="ui.customerTab='${tab}'; renderAll()" class="px-3.5 py-2 rounded-xl text-xs font-bold capitalize transition ${ui.customerTab === tab ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">${tab}</button>
+          `).join("")}
+        </div>
+      </div>
+
+      ${ui.customerTab === "orders" ? `
+        <div class="space-y-4">
+          ${myOrders.length ? myOrders.map(o => {
+            const seller = getSeller(o.sellerId);
+            const canCancel = ["order_placed", "payment_confirmed"].includes(o.stage);
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                  <div>
+                    <span class="font-extrabold text-sm text-slate-900">${o.id}</span>
+                    <span class="text-xs text-slate-500 ml-2">${o.createdAt} • ${escapeHtml(seller?.businessName || "")}</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${o.payment.status === 'confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                      ${o.payment.provider}: ${o.payment.status === 'confirmed' ? 'Payment Confirmed' : 'Pending Verification'} (${o.payment.reference})
+                    </span>
+                    <span class="font-extrabold text-sm text-slate-900">${fmtUsd(o.total)}</span>
+                  </div>
+                </div>
+                <div class="text-xs text-slate-700 space-y-1">
+                  ${o.items.map(i => `<div>${i.qty}× <strong>${escapeHtml(i.title)}</strong> (${escapeHtml(i.variant)}) — ${fmtUsd(i.unitPrice * i.qty)}</div>`).join("")}
+                </div>
+                ${renderLogisticsTimeline(o)}
+                <div class="flex flex-wrap gap-2 pt-2">
+                  ${canCancel ? `<button onclick="cancelOrder('${o.id}')" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold">Cancel Order</button>` : ""}
+                  <button onclick="openDisputeModal('${o.id}')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold">Request Refund / Dispute</button>
+                  <button onclick="openMessageModal('${o.sellerId}', '${o.items[0]?.productId || ''}')" class="px-3 py-1.5 rounded-lg bg-brand-50 text-brand-800 text-xs font-semibold">Message Seller</button>
+                </div>
+              </div>
+            `;
+          }).join("") : `<div class="bg-white rounded-2xl p-10 text-center text-sm text-slate-500">You have not placed any orders yet.</div>`}
+        </div>
+      ` : ""}
+
+      ${ui.customerTab === "wishlist" ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${wishProducts.length ? wishProducts.map(renderProductCard).join("") : `<div class="col-span-full bg-white rounded-2xl p-10 text-center text-sm text-slate-500">Your wishlist is empty.</div>`}
+        </div>
+      ` : ""}
+
+      ${ui.customerTab === "quotes" ? `
+        <div class="space-y-3">
+          ${myQuotes.length ? myQuotes.map(q => {
+            const p = getProduct(q.productId);
+            const s = getSeller(q.sellerId);
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row justify-between gap-4">
+                <div class="space-y-1 text-xs">
+                  <div class="font-bold text-sm text-slate-900">${q.id} • ${escapeHtml(p?.titleEn || "")}</div>
+                  <div class="text-slate-500">Seller: ${escapeHtml(s?.businessName || "")} • Requested: ${q.qty} units @ Target ${fmtUsd(q.targetPrice)} (${q.city})</div>
+                  <div class="text-slate-600">"${escapeHtml(q.notes)}"</div>
+                  ${q.sellerReply ? `<div class="p-2.5 mt-2 rounded-xl bg-brand-50 text-brand-900 font-medium">Seller Quote (${fmtUsd(q.sellerQuotedPrice)}/unit): ${escapeHtml(q.sellerReply)}</div>` : ""}
+                </div>
+                <div class="shrink-0 flex flex-col items-end justify-between">
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase ${q.status === 'quoted' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${q.status}</span>
+                  ${q.status === "quoted" ? `<button onclick="acceptQuoteToCart('${q.id}')" class="mt-2 px-3 py-1.5 rounded-xl bg-accent-600 text-white text-xs font-bold">Order at Quoted Price</button>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("") : `<div class="bg-white rounded-2xl p-10 text-center text-sm text-slate-500">No quote requests submitted yet.</div>`}
+        </div>
+      ` : ""}
+
+      ${ui.customerTab === "messages" ? `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+          <h3 class="font-bold text-sm text-slate-900">Messages with Sellers</h3>
+          ${myMsgs.length ? myMsgs.map(m => `
+            <div class="p-3 rounded-xl text-xs ${m.senderRole === 'customer' ? 'bg-slate-100 ml-6' : 'bg-brand-50 mr-6'}">
+              <div class="font-bold text-slate-800 mb-0.5">${escapeHtml(m.senderName)} <span class="font-normal text-slate-400">• ${m.at}</span></div>
+              <div class="text-slate-700">${escapeHtml(m.text)}</div>
+            </div>
+          `).join("") : `<p class="text-xs text-slate-500">No messages yet.</p>`}
+        </div>
+      ` : ""}
+
+      ${ui.customerTab === "profile" ? `
+        <form onsubmit="saveCustomerProfile(event)" class="bg-white rounded-2xl border border-slate-200 p-5 max-w-xl space-y-3">
+          <h3 class="font-bold text-sm text-slate-900">Delivery Address &amp; Profile</h3>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label><input id="prof-name" value="${escapeHtml(user.name)}" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Phone</label><input id="prof-phone" value="${escapeHtml(user.phone || "")}" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">City</label><select id="prof-city" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2">${SOMALILAND_CITIES.map(c => `<option ${c.name === user.city ? "selected" : ""}>${c.name}</option>`).join("")}</select></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">District</label><input id="prof-district" value="${escapeHtml(user.district || "")}" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2" /></div>
+          </div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Street Address</label><input id="prof-addr" value="${escapeHtml(user.address || "")}" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2" /></div>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-brand-700 text-white text-xs font-bold">Save Profile</button>
+        </form>
+      ` : ""}
+    </div>
+  `;
+}
+
+function cancelOrder(orderId) {
+  const o = state.orders.find(x => x.id === orderId);
+  if (!o) return;
+  o.stage = "cancelled";
+  o.timeline.push({ stage: "cancelled", at: "Just now", note: "Cancelled by customer prior to dispatch." });
+  saveState();
+  showToast(`Order ${orderId} cancelled.`);
+  renderAll();
+}
+
+function acceptQuoteToCart(quoteId) {
+  const q = state.quotes.find(x => x.id === quoteId);
+  if (!q) return;
+  q.status = "accepted";
+  addToCart(q.productId, "Custom Quote Order", q.qty);
+  saveState();
+  toggleCartDrawer(true);
+}
+
+function saveCustomerProfile(e) {
+  e.preventDefault();
+  const u = getCurrentUser();
+  u.name = document.getElementById("prof-name").value.trim();
+  u.phone = document.getElementById("prof-phone").value.trim();
+  u.city = document.getElementById("prof-city").value;
+  u.district = document.getElementById("prof-district").value.trim();
+  u.address = document.getElementById("prof-addr").value.trim();
+  saveState();
+  showToast("Profile updated.");
+  renderAll();
+}
+
+/* ============================================================================
+   14. SELLER DASHBOARD (VERIFICATION GATE, PRODUCTS, ORDERS, QUOTES, ANALYTICS)
+============================================================================ */
+function renderSellerDashboard() {
+  const user = getCurrentUser();
+  const seller = getSeller(user.sellerId) || state.sellers[0];
+  const isVerified = seller.verificationStatus === "verified";
+  const myProducts = state.products.filter(p => p.sellerId === seller.id);
+  const myOrders = state.orders.filter(o => o.sellerId === seller.id);
+  const myQuotes = state.quotes.filter(q => q.sellerId === seller.id);
+  const myMsgs = state.messages.filter(m => m.toSellerId === seller.id);
+  const grossRev = myOrders.filter(o => o.stage !== "cancelled").reduce((s, o) => s + o.subtotal, 0);
+  const commPaid = myOrders.filter(o => o.stage !== "cancelled").reduce((s, o) => s + o.commissionUsd, 0);
+
+  return `
+    <div class="space-y-6 animate-fade">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-2xl font-extrabold text-slate-900">${escapeHtml(seller.businessName)}</h1>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isVerified ? 'bg-emerald-100 text-emerald-800' : seller.verificationStatus === 'rejected' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">
+              ${isVerified ? t("verified_seller") : seller.verificationStatus === "rejected" ? t("rejected") : t("pending_verification")}
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">${seller.city} • Plan: ${seller.subscriptionPlan}</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          ${["overview", "products", "orders", "quotes", "verification"].map(tab => `
+            <button onclick="ui.sellerTab='${tab}'; renderAll()" class="px-3.5 py-2 rounded-xl text-xs font-bold capitalize transition ${ui.sellerTab === tab ? 'bg-brand-700 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">${tab}</button>
+          `).join("")}
+        </div>
+      </div>
+
+      ${!isVerified ? `
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <div class="font-extrabold">Seller Account Restricted — Verification Required</div>
+            <p class="text-xs mt-0.5">Your business documents are currently <strong>${seller.verificationStatus.toUpperCase()}</strong>. You cannot publish live products until an Administrator approves your verification. Switch to the Admin Demo Account to test approving this store!</p>
+          </div>
+          <button onclick="openAuthModal()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0">Switch to Admin to Approve</button>
+        </div>
+      ` : ""}
+
+      ${ui.sellerTab === "overview" ? `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Gross Sales (USD)</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${fmtUsd(grossRev)}</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Net After Commission</div><div class="text-2xl font-extrabold text-brand-700 mt-1">${fmtUsd(grossRev - commPaid)}</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Active Products</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${myProducts.length}</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Total Orders</div><div class="text-2xl font-extrabold text-accent-600 mt-1">${myOrders.length}</div></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <h3 class="font-bold text-sm text-slate-900 mb-3">Monthly Revenue Trend (USD)</h3>
+          <div class="relative h-64"><canvas id="seller-revenue-chart"></canvas></div>
+        </div>
+      ` : ""}
+
+      ${ui.sellerTab === "products" ? `
+        <div class="space-y-4">
+          <div class="flex justify-between items-center">
+            <h2 class="font-bold text-base text-slate-900">Your Products (${myProducts.length})</h2>
+            <button onclick="openAddProductModal('${seller.id}')" ${!isVerified ? "disabled" : ""} class="px-4 py-2 rounded-xl text-xs font-bold transition ${isVerified ? 'bg-brand-700 hover:bg-brand-800 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">+ Add New Product</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${myProducts.map(p => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 flex gap-3">
+                <img src="${p.image}" class="w-20 h-20 rounded-xl object-cover shrink-0" alt="" />
+                <div class="flex-1 min-w-0 text-xs">
+                  <div class="font-bold text-sm text-slate-900 truncate">${escapeHtml(p.titleEn)}</div>
+                  <div class="text-slate-500">${fmtUsd(p.price)} • MOQ ${p.moq} • Stock: ${p.stock}</div>
+                  <div class="mt-2 flex gap-2">
+                    <button onclick="adjustProductStock('${p.id}', 20)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">+20 Stock</button>
+                    <button onclick="deleteSellerProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-semibold">Delete</button>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      ` : ""}
+
+      ${ui.sellerTab === "orders" ? `
+        <div class="space-y-4">
+          ${myOrders.length ? myOrders.map(o => `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 text-xs">
+              <div class="flex flex-wrap justify-between gap-2">
+                <span class="font-extrabold text-sm text-slate-900">${o.id} • ${o.shipping.city}</span>
+                <span class="font-bold text-brand-700">${t("stage_" + o.stage)} • ${fmtUsd(o.subtotal)}</span>
+              </div>
+              <div>${o.items.map(i => `${i.qty}× ${escapeHtml(i.title)}`).join(", ")}</div>
+              <div class="flex flex-wrap gap-2">
+                ${o.stage === "payment_confirmed" ? `<button onclick="advanceOrderStage('${o.id}', 'seller_processing', 'Seller accepted and started packing.')" class="px-3 py-1.5 rounded-lg bg-brand-700 text-white font-bold">Accept &amp; Process Order</button>` : ""}
+                ${o.stage === "seller_processing" ? `<button onclick="advanceOrderStage('${o.id}', 'ready_for_dispatch', 'Packed and ready for Somaliland carrier pickup.')" class="px-3 py-1.5 rounded-lg bg-accent-600 text-white font-bold">Mark Ready for Dispatch</button>` : ""}
+                ${o.stage === "order_placed" ? `<span class="text-amber-700 font-semibold">Awaiting Admin payment confirmation (${o.payment.provider}: ${o.payment.reference})</span>` : ""}
+              </div>
+            </div>
+          `).join("") : `<div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-500">No orders yet.</div>`}
+        </div>
+      ` : ""}
+
+      ${ui.sellerTab === "quotes" ? `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-3">
+            <h3 class="font-bold text-sm text-slate-900">Incoming Quote Requests</h3>
+            ${myQuotes.length ? myQuotes.map(q => {
+              const p = getProduct(q.productId);
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 text-xs space-y-2">
+                  <div class="font-bold text-slate-900">${q.id} • ${escapeHtml(p?.titleEn || "")} (${q.qty} units)</div>
+                  <div class="text-slate-600">Target: ${fmtUsd(q.targetPrice)} • Delivery: ${q.city}</div>
+                  <div class="text-slate-500">"${escapeHtml(q.notes)}"</div>
+                  ${q.status === "open" ? `<button onclick="openSellerQuoteReplyModal('${q.id}')" class="px-3 py-1.5 rounded-lg bg-brand-700 text-white font-bold">Send Custom Quote</button>` : `<div class="text-emerald-700 font-bold">Quoted: ${fmtUsd(q.sellerQuotedPrice)}/unit</div>`}
+                </div>
+              `;
+            }).join("") : `<p class="text-xs text-slate-500">No quote requests.</p>`}
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+            <h3 class="font-bold text-sm text-slate-900">Customer Messages</h3>
+            ${myMsgs.map(m => `
+              <div class="p-2.5 rounded-xl text-xs ${m.senderRole === 'seller' ? 'bg-brand-50 ml-4' : 'bg-slate-100 mr-4'}">
+                <div class="font-bold">${escapeHtml(m.senderName)}</div>
+                <div>${escapeHtml(m.text)}</div>
+              </div>
+            `).join("")}
+            <form onsubmit="sellerReplyMessage(event, '${seller.id}')" class="flex gap-2 pt-2">
+              <input id="seller-msg-input" required placeholder="Reply to customer..." class="flex-1 text-xs border border-slate-300 rounded-xl px-3 py-2" />
+              <button type="submit" class="px-3 py-2 rounded-xl bg-brand-700 text-white text-xs font-bold">Send</button>
+            </form>
+          </div>
+        </div>
+      ` : ""}
+
+      ${ui.sellerTab === "verification" ? `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 max-w-2xl space-y-4 text-xs">
+          <h3 class="font-bold text-sm text-slate-900">Business Verification Documents</h3>
+          <div class="space-y-2">
+            ${seller.docs.map(d => `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div><div class="font-bold text-slate-900">${escapeHtml(d.name)}</div><div class="text-slate-500">${escapeHtml(d.type)}</div></div>
+                <span class="px-2 py-0.5 rounded bg-slate-200 font-semibold uppercase text-[10px]">${seller.verificationStatus}</span>
+              </div>
+            `).join("")}
+          </div>
+          <form onsubmit="addSellerDoc(event, '${seller.id}')" class="flex gap-2">
+            <input id="new-doc-name" required placeholder="Upload supporting doc filename (e.g. Tax_Clearance_2026.pdf)" class="flex-1 border border-slate-300 rounded-xl px-3 py-2" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">Attach Document</button>
+          </form>
+        </div>
+      ` : ""}
+    </div>
+  `;
+}
+
+function adjustProductStock(productId, delta) {
+  const p = getProduct(productId);
+  if (!p) return;
+  p.stock = Math.max(0, p.stock + delta);
+  saveState();
+  showToast(`Updated stock for ${p.titleEn} to ${p.stock}.`);
+  renderAll();
+}
+
+function deleteSellerProduct(productId) {
+  state.products = state.products.filter(p => p.id !== productId);
+  saveState();
+  showToast("Product removed.");
+  renderAll();
+}
+
+function addSellerDoc(e, sellerId) {
+  e.preventDefault();
+  const s = getSeller(sellerId);
+  const name = document.getElementById("new-doc-name").value.trim();
+  if (!s || !name) return;
+  s.docs.push({ name, type: "Supporting Verification Document" });
+  saveState();
+  showToast("Verification document attached.");
+  renderAll();
+}
+
+function sellerReplyMessage(e, sellerId) {
+  e.preventDefault();
+  const s = getSeller(sellerId);
+  const txt = document.getElementById("seller-msg-input").value.trim();
+  if (!txt) return;
+  state.messages.push({ id: "m_" + Date.now(), fromUserId: "u_cust_1", toSellerId: sellerId, senderRole: "seller", senderName: s.businessName, productId: "", text: txt, at: "Just now" });
+  saveState();
+  showToast("Reply sent to customer.");
+  renderAll();
+}
+
+/* ============================================================================
+   15. ADMINISTRATOR DASHBOARD
+============================================================================ */
+function renderAdminDashboard() {
+  const pendingSellers = state.sellers.filter(s => s.verificationStatus === "pending");
+  const totalGmv = state.orders.filter(o => o.stage !== "cancelled").reduce((s, o) => s + o.total, 0);
+  const totalComm = state.orders.filter(o => o.stage !== "cancelled").reduce((s, o) => s + o.commissionUsd, 0);
+  const pendingPayments = state.orders.filter(o => o.payment.status === "pending_verification").length;
+
+  return `
+    <div class="space-y-6 animate-fade">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">${t("admin_dash")}</h1>
+          <p class="text-xs text-slate-500">Platform Governance • Seller KYC • Payments &amp; Logistics • Revenue Model</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          ${["overview", "sellers", "orders", "users", "revenue"].map(tab => `
+            <button onclick="ui.adminTab='${tab}'; renderAll()" class="px-3.5 py-2 rounded-xl text-xs font-bold capitalize transition ${ui.adminTab === tab ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">
+              ${tab}${tab === "sellers" && pendingSellers.length ? ` (${pendingSellers.length})` : ""}${tab === "orders" && pendingPayments ? ` (${pendingPayments})` : ""}
+            </button>
+          `).join("")}
+        </div>
+      </div>
+
+      ${ui.adminTab === "overview" ? `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Platform GMV</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${fmtUsd(totalGmv)}</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Commission Revenue</div><div class="text-2xl font-extrabold text-brand-700 mt-1">${fmtUsd(totalComm)}</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Pending Seller KYC</div><div class="text-2xl font-extrabold text-amber-600 mt-1">${pendingSellers.length}</div></div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Pending Payment Checks</div><div class="text-2xl font-extrabold text-accent-600 mt-1">${pendingPayments}</div></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <h3 class="font-bold text-sm text-slate-900 mb-3">Platform GMV by Category (USD)</h3>
+          <div class="relative h-64"><canvas id="admin-analytics-chart"></canvas></div>
+        </div>
+      ` : ""}
+
+      ${ui.adminTab === "sellers" ? `
+        <div class="space-y-4">
+          <h2 class="font-bold text-base text-slate-900">Seller Verification Queue &amp; Storefronts</h2>
+          ${state.sellers.map(s => `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col md:flex-row justify-between gap-4 text-xs">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-sm text-slate-900">${escapeHtml(s.businessName)}</span>
+                  <span class="px-2 py-0.5 rounded-full font-bold uppercase text-[10px] ${s.verificationStatus === 'verified' ? 'bg-emerald-100 text-emerald-800' : s.verificationStatus === 'rejected' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">${s.verificationStatus}</span>
+                </div>
+                <div class="text-slate-600">Owner: ${escapeHtml(s.owner)} • ${s.phone} • ${s.city}</div>
+                <div class="text-slate-500">Documents: ${s.docs.map(d => `<span class="inline-block px-2 py-0.5 rounded bg-slate-100 mr-1">${escapeHtml(d.name)}</span>`).join("")}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${s.verificationStatus !== "verified" ? `<button onclick="setSellerVerification('${s.id}', 'verified')" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold">Approve Seller</button>` : ""}
+                ${s.verificationStatus !== "rejected" ? `<button onclick="setSellerVerification('${s.id}', 'rejected')" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 font-bold">Reject / Suspend</button>` : ""}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      ` : ""}
+
+      ${ui.adminTab === "orders" ? `
+        <div class="space-y-4">
+          <h2 class="font-bold text-base text-slate-900">Orders, Payment Verification &amp; Logistics Dispatch</h2>
+          ${state.orders.map(o => `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-xs">
+              <div class="flex flex-wrap justify-between gap-2">
+                <div>
+                  <span class="font-extrabold text-sm text-slate-900">${o.id}</span>
+                  <span class="text-slate-500 ml-2">${o.shipping.city} • Total ${fmtUsd(o.total)} (Commission: ${fmtUsd(o.commissionUsd)})</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-full font-bold ${o.payment.status === 'confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                  ${o.payment.provider} Ref: ${o.payment.reference} (${o.payment.status})
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">1. Payment Verification</label>
+                  ${o.payment.status !== "confirmed" ? `
+                    <button onclick="adminConfirmPayment('${o.id}')" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Verify ${o.payment.provider} Payment</button>
+                  ` : `<div class="py-2 px-3 rounded-xl bg-emerald-50 text-emerald-800 font-bold">Payment Verified ✓</div>`}
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">2. Assign Carrier</label>
+                  <select onchange="adminAssignCarrier('${o.id}', this.value)" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 bg-white font-semibold">
+                    <option value="${escapeHtml(o.logistics.carrier)}">${escapeHtml(o.logistics.carrier)}</option>
+                    ${CARRIERS.map(c => `<option value="${c}">${c}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">3. Update 7-Stage Status</label>
+                  <select onchange="advanceOrderStage('${o.id}', this.value, 'Updated by Platform Logistics Admin.')" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 bg-white font-semibold">
+                    ${LOGISTICS_STAGES.map(st => `<option value="${st}" ${o.stage === st ? "selected" : ""}>${t("stage_" + st)}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+
+          ${state.disputes.length ? `
+            <div class="bg-white rounded-2xl border border-rose-200 p-5 space-y-2">
+              <h3 class="font-bold text-sm text-rose-800">Customer Disputes &amp; Refund Requests</h3>
+              ${state.disputes.map(d => `
+                <div class="p-3 rounded-xl bg-rose-50 flex justify-between items-center text-xs">
+                  <div><strong>${d.orderId}</strong>: ${escapeHtml(d.reason)} (${d.status})</div>
+                  ${d.status === "open" ? `<button onclick="resolveDispute('${d.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold">Approve Refund</button>` : `<span class="font-bold text-emerald-700">Resolved</span>`}
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>
+      ` : ""}
+
+      ${ui.adminTab === "users" ? `
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-xs text-left min-w-[460px]">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
+              <tr><th class="p-3">User</th><th class="p-3">Role</th><th class="p-3">Status</th><th class="p-3 text-right">Action</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${state.users.map(u => `
+                <tr>
+                  <td class="p-3"><div class="font-bold text-slate-900">${escapeHtml(u.name)}</div><div class="text-slate-500">${escapeHtml(u.email)}</div></td>
+                  <td class="p-3 uppercase font-semibold">${u.role}</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded-full font-bold ${u.status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${u.status}</span></td>
+                  <td class="p-3 text-right">
+                    ${u.role !== "admin" ? `<button onclick="toggleUserStatus('${u.id}')" class="px-3 py-1 rounded-lg border border-slate-300 font-semibold hover:bg-slate-100">${u.status === "active" ? "Suspend" : "Activate"}</button>` : "—"}
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      ` : ""}
+
+      ${ui.adminTab === "revenue" ? `
+        <form onsubmit="savePlatformRevenueConfig(event)" class="bg-white rounded-2xl border border-slate-200 p-5 max-w-xl space-y-4 text-xs">
+          <h3 class="font-bold text-sm text-slate-900">Commission Rates &amp; Seller Subscription Tiers</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block font-semibold text-slate-600 mb-1">Construction Commission (%)</label><input id="cfg-comm-const" type="number" step="0.5" value="${state.platformConfig.commissionConstruction}" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+            <div><label class="block font-semibold text-slate-600 mb-1">Fashion Commission (%)</label><input id="cfg-comm-fash" type="number" step="0.5" value="${state.platformConfig.commissionFashion}" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+          </div>
+          <div class="space-y-2">
+            <div class="font-semibold text-slate-600">Monthly Seller Subscriptions (USD)</div>
+            ${state.platformConfig.plans.map((pl, idx) => `
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="font-bold">${pl.name} (${pl.promotedSlots} promoted slots)</span>
+                <input id="cfg-plan-${idx}" type="number" value="${pl.monthlyUsd}" class="w-24 text-right border border-slate-300 rounded-lg px-2 py-1 font-bold" />
+              </div>
+            `).join("")}
+          </div>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold">Save Revenue Configuration</button>
+        </form>
+      ` : ""}
+    </div>
+  `;
+}
+
+function setSellerVerification(sellerId, status) {
+  const s = getSeller(sellerId);
+  if (!s) return;
+  s.verificationStatus = status;
+  saveState();
+  showToast(`${s.businessName} marked as ${status.toUpperCase()}.`);
+  renderAll();
+}
+
+function adminConfirmPayment(orderId) {
+  const o = state.orders.find(x => x.id === orderId);
+  if (!o) return;
+  o.payment.status = "confirmed";
+  o.payment.mode = "Verified by Admin";
+  o.stage = "payment_confirmed";
+  o.timeline.push({ stage: "payment_confirmed", at: "Just now", note: `${o.payment.provider} reference ${o.payment.reference} verified.` });
+  saveState();
+  showToast(`Payment confirmed for ${orderId}.`);
+  renderAll();
+}
+
+function adminAssignCarrier(orderId, carrier) {
+  const o = state.orders.find(x => x.id === orderId);
+  if (!o) return;
+  o.logistics.carrier = carrier;
+  if (o.logistics.trackingRef === "—") o.logistics.trackingRef = "SL-" + Math.floor(100000 + Math.random() * 899999);
+  saveState();
+  showToast(`Assigned ${carrier} to ${orderId}.`);
+  renderAll();
+}
+
+function advanceOrderStage(orderId, stage, note) {
+  const o = state.orders.find(x => x.id === orderId);
+  if (!o) return;
+  o.stage = stage;
+  o.timeline.push({ stage, at: "Just now", note });
+  saveState();
+  showToast(`Order ${orderId} updated to ${t("stage_" + stage)}.`);
+  renderAll();
+}
+
+function toggleUserStatus(userId) {
+  const u = state.users.find(x => x.id === userId);
+  if (!u) return;
+  u.status = u.status === "active" ? "suspended" : "active";
+  saveState();
+  showToast(`${u.name} is now ${u.status}.`);
+  renderAll();
+}
+
+function resolveDispute(disputeId) {
+  const d = state.disputes.find(x => x.id === disputeId);
+  if (!d) return;
+  d.status = "resolved_refund";
+  saveState();
+  showToast("Dispute resolved and refund recorded.");
+  renderAll();
+}
+
+function savePlatformRevenueConfig(e) {
+  e.preventDefault();
+  state.platformConfig.commissionConstruction = Number(document.getElementById("cfg-comm-const").value) || 5;
+  state.platformConfig.commissionFashion = Number(document.getElementById("cfg-comm-fash").value) || 7;
+  state.platformConfig.plans.forEach((pl, idx) => {
+    pl.monthlyUsd = Number(document.getElementById(`cfg-plan-${idx}`).value) || 0;
+  });
+  saveState();
+  showToast("Platform revenue configuration updated.");
+  renderAll();
+}
+
+/* ============================================================================
+   16. CHARTS (SELLER & ADMIN)
+============================================================================ */
+function initDashboardCharts() {
+  if (!window.Chart) return;
+  const sellerCtx = document.getElementById("seller-revenue-chart");
+  if (sellerCtx) {
+    activeCharts.push(new Chart(sellerCtx, {
+      type: "line",
+      data: {
+        labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        datasets: [{
+          label: "Monthly Sales (USD)",
+          data: [1420, 1890, 2150, 2640, 3120, 3890],
+          borderColor: "#047857",
+          backgroundColor: "rgba(4, 120, 87, 0.12)",
+          fill: true,
+          tension: 0.35
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    }));
+  }
+  const adminCtx = document.getElementById("admin-analytics-chart");
+  if (adminCtx) {
+    const constSales = state.products.filter(p => p.category === "construction").reduce((s, p) => s + p.sales * p.price * 0.05, 0);
+    const fashSales = state.products.filter(p => p.category === "fashion").reduce((s, p) => s + p.sales * p.price * 0.05, 0);
+    activeCharts.push(new Chart(adminCtx, {
+      type: "bar",
+      data: {
+        labels: ["Construction Materials", "Clothing & Fashion"],
+        datasets: [{
+          label: "Estimated Monthly Volume (USD)",
+          data: [Math.round(constSales), Math.round(fashSales)],
+          backgroundColor: ["#ea580c", "#047857"],
+          borderRadius: 10
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    }));
+  }
+}
+
+/* ============================================================================
+   17. MODALS (AUTH, ADD PRODUCT, QUOTE, MESSAGE, REVIEW, DISPUTE)
+============================================================================ */
+function openModal(html, maxW = "max-w-lg") {
+  const box = document.getElementById("modal-box");
+  box.className = `bg-white rounded-2xl shadow-2xl w-full ${maxW} max-h-[90vh] overflow-y-auto animate-fade`;
+  box.innerHTML = html;
+  document.getElementById("modal-backdrop").classList.remove("hidden");
+  if (window.lucide) lucide.createIcons();
+}
+
+function closeModal() {
+  document.getElementById("modal-backdrop").classList.add("hidden");
+}
+
+function openAuthModal(defaultTab = "demo") {
+  openModal(`
+    <div class="p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg text-slate-900">Account &amp; Role Access</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+        <div class="text-xs font-bold text-slate-700">Quick Demo Role Switcher (Test All 3 Roles + Verification Gate)</div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button onclick="switchDemoUser('u_cust_1')" class="p-2.5 rounded-xl bg-white border border-slate-200 hover:border-brand-600 text-left">
+            <div class="font-bold text-slate-900">Customer</div><div class="text-[11px] text-slate-500">Amina Farah (Hargeisa)</div>
+          </button>
+          <button onclick="switchDemoUser('u_sell_1')" class="p-2.5 rounded-xl bg-white border border-slate-200 hover:border-brand-600 text-left">
+            <div class="font-bold text-brand-700">Verified Seller</div><div class="text-[11px] text-slate-500">Hargeisa Build &amp; Steel</div>
+          </button>
+          <button onclick="switchDemoUser('u_sell_pending')" class="p-2.5 rounded-xl bg-white border border-amber-300 hover:border-amber-600 text-left">
+            <div class="font-bold text-amber-700">Pending Seller</div><div class="text-[11px] text-slate-500">Borama Style (Restricted)</div>
+          </button>
+          <button onclick="switchDemoUser('u_admin_1')" class="p-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-left">
+            <div class="font-bold">Administrator</div><div class="text-[11px] text-slate-300">Approve KYC &amp; Payments</div>
+          </button>
+        </div>
+      </div>
+
+      <form onsubmit="registerNewAccount(event)" class="space-y-3 text-xs border-t border-slate-200 pt-4">
+        <div class="font-bold text-sm text-slate-900">Register New Customer or Seller Account</div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="reg-role" onchange="document.getElementById('reg-seller-fields').classList.toggle('hidden', this.value !== 'seller')" class="border border-slate-300 rounded-xl px-3 py-2 font-semibold">
+            <option value="customer" ${defaultTab !== "register-seller" ? "selected" : ""}>Customer Account</option>
+            <option value="seller" ${defaultTab === "register-seller" ? "selected" : ""}>Business Seller Account</option>
+          </select>
+          <select id="reg-city" class="border border-slate-300 rounded-xl px-3 py-2">
+            ${SOMALILAND_CITIES.map(c => `<option value="${c.name}">${c.name}</option>`).join("")}
+          </select>
+        </div>
+        <input id="reg-name" required placeholder="Full Name / Owner Representative" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="reg-email" type="email" required placeholder="Email address" class="border border-slate-300 rounded-xl px-3 py-2" />
+          <input id="reg-phone" required placeholder="+252 63 ..." class="border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div id="reg-seller-fields" class="${defaultTab === 'register-seller' ? '' : 'hidden'} space-y-2 p-3 rounded-xl bg-brand-50 border border-brand-200">
+          <input id="reg-biz-name" placeholder="Business / Storefront Name" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white" />
+          <input id="reg-biz-doc" placeholder="Business Registration Doc (e.g. License_2026.pdf)" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white" />
+          <div class="text-[11px] text-brand-800">New seller accounts start as <strong>Pending Verification</strong> until approved by an Administrator.</div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold">Create Account</button>
+      </form>
+    </div>
+  `);
+}
+
+function switchDemoUser(userId) {
+  state.currentUserId = userId;
+  saveState();
+  closeModal();
+  const u = getCurrentUser();
+  showToast(`Signed in as ${u.name} (${u.role}).`);
+  if (u.role === "admin") navigate("admin");
+  else if (u.role === "seller") navigate("seller");
+  else navigate("home");
+}
+
+function registerNewAccount(e) {
+  e.preventDefault();
+  const role = document.getElementById("reg-role").value;
+  const city = document.getElementById("reg-city").value;
+  const name = document.getElementById("reg-name").value.trim();
+  const email = document.getElementById("reg-email").value.trim();
+  const phone = document.getElementById("reg-phone").value.trim();
+  const uid = "u_" + Date.now();
+
+  if (role === "seller") {
+    const bizName = document.getElementById("reg-biz-name").value.trim() || `${name} Trading Co.`;
+    const docName = document.getElementById("reg-biz-doc").value.trim() || "Business_Registration.pdf";
+    const sid = "s_" + Date.now();
+    state.sellers.push({
+      id: sid, userId: uid, businessName: bizName, owner: name, phone, city, district: "Central",
+      description: `Local verified supplier in ${city}.`, verificationStatus: "pending",
+      subscriptionPlan: "Basic", featured: false, rating: 0, reviewCount: 0,
+      docs: [{ name: docName, type: "Business Registration" }]
+    });
+    state.users.push({ id: uid, name, email, phone, role: "seller", status: "active", sellerId: sid, city });
+  } else {
+    state.users.push({ id: uid, name, email, phone, role: "customer", status: "active", city, district: "Central", address: "" });
+  }
+  state.currentUserId = uid;
+  saveState();
+  closeModal();
+  showToast(`Welcome ${name}! Account created.`);
+  navigate(role === "seller" ? "seller" : "home");
+}
+
+function openAddProductModal(sellerId) {
+  openModal(`
+    <form onsubmit="submitNewProduct(event, '${sellerId}')" class="p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="font-extrabold text-base text-slate-900">Add New Product Listing</h3>
+        <button type="button" onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input id="np-title-en" required placeholder="Product Title (English)" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+      <input id="np-title-so" required placeholder="Magaca Badeecada (Somali)" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="np-cat" class="border border-slate-300 rounded-xl px-3 py-2">
+          <option value="construction">Construction Materials</option>
+          <option value="fashion">Clothing &amp; Fashion</option>
+        </select>
+        <input id="np-price" type="number" step="0.01" required placeholder="Unit Price (USD)" class="border border-slate-300 rounded-xl px-3 py-2" />
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <input id="np-discount" type="number" value="0" placeholder="Discount %" class="border border-slate-300 rounded-xl px-3 py-2" />
+        <input id="np-moq" type="number" value="1" min="1" placeholder="MOQ" class="border border-slate-300 rounded-xl px-3 py-2" />
+        <input id="np-stock" type="number" value="50" min="1" placeholder="Stock Qty" class="border border-slate-300 rounded-xl px-3 py-2" />
+      </div>
+      <textarea id="np-desc" required rows="2" placeholder="Product description &amp; specifications..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 text-white font-bold">Publish Product</button>
+    </form>
+  `);
+}
+
+function submitNewProduct(e, sellerId) {
+  e.preventDefault();
+  const s = getSeller(sellerId);
+  if (!s || s.verificationStatus !== "verified") { showToast("Only verified sellers can publish products.", "error"); return; }
+  const cat = document.getElementById("np-cat").value;
+  const price = Number(document.getElementById("np-price").value);
+  const moq = Math.max(1, Number(document.getElementById("np-moq").value) || 1);
+  state.products.unshift({
+    id: "p_" + Date.now(), sellerId, category: cat, active: true, promoted: false, isNew: true,
+    titleEn: document.getElementById("np-title-en").value.trim(),
+    titleSo: document.getElementById("np-title-so").value.trim(),
+    descEn: document.getElementById("np-desc").value.trim(),
+    descSo: document.getElementById("np-desc").value.trim(),
+    price, discountPct: Number(document.getElementById("np-discount").value) || 0,
+    stock: Number(document.getElementById("np-stock").value) || 50,
+    moq, city: s.city, rating: 5.0, sales: 0,
+    image: cat === "construction" ? IMG.cement : IMG.dirac, hasVideo: false,
+    variants: ["Standard"],
+    tiers: [{ minQty: moq, price }, { minQty: moq * 5, price: +(price * 0.92).toFixed(2) }, { minQty: moq * 20, price: +(price * 0.85).toFixed(2) }],
+    specs: { "Supplier City": s.city, "Category": cat }
+  });
+  saveState();
+  closeModal();
+  showToast("Product published to SuuqLand marketplace!");
+  renderAll();
+}
+
+function openQuoteModal(productId) {
+  const p = getProduct(productId);
+  if (!getCurrentUser()) { openAuthModal(); return; }
+  openModal(`
+    <form onsubmit="submitQuoteRequest(event, '${productId}')" class="p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-slate-900">Request Custom Quote</h3>
+        <button type="button" onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-2.5 rounded-xl bg-slate-50 font-semibold">${escapeHtml(p.titleEn)}</div>
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="block font-semibold text-slate-600 mb-1">Quantity</label><input id="qt-qty" type="number" min="${p.moq}" value="${p.moq * 5}" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+        <div><label class="block font-semibold text-slate-600 mb-1">Target Unit Price ($)</label><input id="qt-target" type="number" step="0.01" value="${(p.price * 0.85).toFixed(2)}" class="w-full border border-slate-300 rounded-xl px-3 py-2" /></div>
+      </div>
+      <div><label class="block font-semibold text-slate-600 mb-1">Delivery City</label><select id="qt-city" class="w-full border border-slate-300 rounded-xl px-3 py-2">${SOMALILAND_CITIES.map(c => `<option>${c.name}</option>`).join("")}</select></div>
+      <textarea id="qt-notes" required rows="2" placeholder="Project details, delivery timeframe, or offloading requirements..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 text-white font-bold">Send Quote Request to Seller</button>
+    </form>
+  `);
+}
+
+function submitQuoteRequest(e, productId) {
+  e.preventDefault();
+  const p = getProduct(productId);
+  const u = getCurrentUser();
+  state.quotes.unshift({
+    id: "QT-" + Math.floor(310 + Math.random() * 680),
+    customerId: u.id, sellerId: p.sellerId, productId,
+    qty: Number(document.getElementById("qt-qty").value),
+    targetPrice: Number(document.getElementById("qt-target").value),
+    city: document.getElementById("qt-city").value,
+    notes: document.getElementById("qt-notes").value.trim(),
+    status: "open", createdAt: "Just now"
+  });
+  saveState();
+  closeModal();
+  showToast("Quote request sent to seller!");
+  navigate("customer", { tab: "quotes" });
+}
+
+function openSellerQuoteReplyModal(quoteId) {
+  const q = state.quotes.find(x => x.id === quoteId);
+  openModal(`
+    <form onsubmit="submitSellerQuoteReply(event, '${quoteId}')" class="p-5 space-y-3 text-xs">
+      <h3 class="font-extrabold text-base text-slate-900">Respond to Quote ${quoteId}</h3>
+      <input id="sqr-price" type="number" step="0.01" required value="${q.targetPrice}" placeholder="Quoted Unit Price (USD)" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+      <textarea id="sqr-reply" required rows="2" placeholder="Delivery terms and validity..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 text-white font-bold">Send Official Quote</button>
+    </form>
+  `);
+}
+
+function submitSellerQuoteReply(e, quoteId) {
+  e.preventDefault();
+  const q = state.quotes.find(x => x.id === quoteId);
+  q.sellerQuotedPrice = Number(document.getElementById("sqr-price").value);
+  q.sellerReply = document.getElementById("sqr-reply").value.trim();
+  q.status = "quoted";
+  saveState();
+  closeModal();
+  showToast("Custom quote sent to customer.");
+  renderAll();
+}
+
+function openMessageModal(sellerId, productId) {
+  const s = getSeller(sellerId);
+  if (!getCurrentUser()) { openAuthModal(); return; }
+  openModal(`
+    <form onsubmit="submitCustomerMessage(event, '${sellerId}', '${productId}')" class="p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-slate-900">Message ${escapeHtml(s.businessName)}</h3>
+        <button type="button" onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <textarea id="cm-text" required rows="3" placeholder="Ask about bulk pricing, sizes, or delivery to your city..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 text-white font-bold">Send Message</button>
+    </form>
+  `);
+}
+
+function submitCustomerMessage(e, sellerId, productId) {
+  e.preventDefault();
+  const u = getCurrentUser();
+  state.messages.push({
+    id: "m_" + Date.now(), fromUserId: u.id, toSellerId: sellerId, senderRole: "customer",
+    senderName: u.name, productId, text: document.getElementById("cm-text").value.trim(), at: "Just now"
+  });
+  saveState();
+  closeModal();
+  showToast("Message sent to seller.");
+}
+
+function openReviewModal(productId) {
+  if (!getCurrentUser()) { openAuthModal(); return; }
+  openModal(`
+    <form onsubmit="submitProductReview(event, '${productId}')" class="p-5 space-y-3 text-xs">
+      <h3 class="font-extrabold text-base text-slate-900">Write a Product Review</h3>
+      <select id="rev-rating" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-semibold">
+        <option value="5">★★★★★ (5 — Excellent)</option>
+        <option value="4">★★★★☆ (4 — Good)</option>
+        <option value="3">★★★☆☆ (3 — Fair)</option>
+      </select>
+      <textarea id="rev-comment" required rows="3" placeholder="Share your experience with quality and delivery..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 text-white font-bold">Submit Review</button>
+    </form>
+  `);
+}
+
+function submitProductReview(e, productId) {
+  e.preventDefault();
+  const u = getCurrentUser();
+  state.reviews.unshift({
+    id: "r_" + Date.now(), productId, author: u.name, city: u.city || "Hargeisa",
+    rating: Number(document.getElementById("rev-rating").value), date: "Just now",
+    comment: document.getElementById("rev-comment").value.trim()
+  });
+  saveState();
+  closeModal();
+  showToast("Thank you for your review!");
+  renderAll();
+}
+
+function openDisputeModal(orderId) {
+  openModal(`
+    <form onsubmit="submitDispute(event, '${orderId}')" class="p-5 space-y-3 text-xs">
+      <h3 class="font-extrabold text-base text-slate-900">Open Refund / Dispute (${orderId})</h3>
+      <textarea id="disp-reason" required rows="3" placeholder="Describe the issue (missing items, damaged goods, or delay)..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold">Submit Dispute to Admin</button>
+    </form>
+  `);
+}
+
+function submitDispute(e, orderId) {
+  e.preventDefault();
+  state.disputes.unshift({
+    id: "DSP-" + Date.now(), orderId, customerId: getCurrentUser().id,
+    reason: document.getElementById("disp-reason").value.trim(), status: "open"
+  });
+  saveState();
+  closeModal();
+  showToast("Dispute submitted to Platform Administration.");
+}
+
+// Close modal on backdrop click
+document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+  if (e.target.id === "modal-backdrop") closeModal();
+});
+
+// Initialize app
+window.addEventListener("DOMContentLoaded", renderAll);
+</script>
+</body>
+</html>

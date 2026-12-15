@@ -1,0 +1,18 @@
+{
+  "brand": "SuuqLand",
+  "tagline": "Somaliland Market",
+  "categories": {
+    "construction": "Construction Materials",
+    "fashion": "Clothing & Fashion"
+  },
+  "stages": {
+    "order_placed": "Order Placed",
+    "payment_confirmed": "Payment Confirmed",
+    "seller_processing": "Seller Processing",
+    "ready_for_dispatch": "Ready for Dispatch",
+    "shipped": "Shipped",
+    "out_for_delivery": "Out for Delivery",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "brand": "SuuqLand",
+  "tagline": "Suuqa Somaliland",
+  "categories": {
+    "construction": "Qalabka Dhismaha",
+    "fashion": "Dharka & Moodada"
+  },
+  "stages": {
+    "order_placed": "Dalabka La Sameeyay",
+    "payment_confirmed": "Lacagta La Xaqiijiyay",
+    "seller_processing": "Iibiyaha Diyaarinaya",
+    "ready_for_dispatch": "Diyaar U Ah Diris",
+    "shipped": "La Diray",
+    "out_for_delivery": "Waddada Gaadhsiinta",
+    "delivered": "La Gaadhsiiyay",
+    "cancelled": "La Joojiyay"
+  }
+}
